@@ -6,6 +6,12 @@
 // blocco. Formati: quelli del sistema (LC_TIME di /etc/default/locale, it_CH),
 // 24 o 12 ore secondo org.gnome.desktop.interface clock-format.
 //
+// Nasconde anche il pulsante "Non elencato?" sotto la lista utenti (accesso
+// scrivendo un nome utente a mano): per un PC di famiglia confonde e basta.
+// GDM non ha un'impostazione solo per questo (disable-user-list toglierebbe
+// tutta la lista): il pulsante viene mostrato solo da LoginDialog._showUserList(),
+// e qui, subito dopo, lo si rinasconde. Il resto della schermata non cambia.
+//
 // Installata in /usr/share/gnome-shell/extensions da scripts/05-login.sh e attiva
 // solo nella sessione "gdm" (session-modes): nella sessione dell'utente non fa nulla.
 // Disattivandola torna l'orologio della barra di GNOME.
@@ -16,7 +22,8 @@ import Gio from 'gi://Gio';
 import GnomeDesktop from 'gi://GnomeDesktop';
 import St from 'gi://St';
 
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {LoginDialog} from 'resource:///org/gnome/shell/gdm/loginDialog.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 export default class LoginClockExtension extends Extension {
@@ -47,9 +54,29 @@ export default class LoginClockExtension extends Extension {
 
         this._update();
         this._place();
+        this._hideNotListed();
+    }
+
+    // "Non elencato?": rinascosto ogni volta che GNOME mostra la lista utenti
+    _hideNotListed() {
+        this._injections = new InjectionManager();
+        this._injections.overrideMethod(LoginDialog.prototype, '_showUserList', original => {
+            return function (...args) {
+                original.apply(this, args);
+                this._notListedButton?.hide();
+            };
+        });
+        // la finestra di login può essere già aperta quando l'estensione parte
+        Main.screenShield?._dialog?._notListedButton?.hide();
     }
 
     disable() {
+        this._injections?.clear();
+        this._injections = null;
+        // GNOME lo rimette alla prossima volta che mostra la lista utenti
+        const dialog = Main.screenShield?._dialog;
+        if (dialog?._userSelectionBox?.visible)
+            dialog._notListedButton?.show();
         this._wallClock?.disconnectObject(this);
         this._iface?.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);

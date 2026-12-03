@@ -9,6 +9,8 @@
 #   /usr/share/gdm/dconf/95-famiglia-login -> quello  (il link letto da generate-config)
 #   /usr/share/backgrounds/famiglia/login.jpg         (sfondo già sfocato e scurito:
 #                                                      GDM lo mostra via CSS, che non sfoca)
+#   (l'estensione nasconde anche "Non elencato?": GDM non ha un'impostazione solo
+#    per quel pulsante, disable-user-list toglierebbe tutta la lista utenti)
 #   /usr/share/gnome-shell/extensions/login@dotfiles-famiglia  (estensione di
 #                                                      sistema, solo nel login: data e
 #                                                      ora grandi al posto di quelle

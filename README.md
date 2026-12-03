@@ -54,6 +54,7 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `NOTCH`, `WEATHER_LOCATION` | `yes`, `Lugano` | |
 | `DEFAULT_BROWSER` | `chrome` | `chrome` · `firefox` |
 | `WEBAPPS` | tutte | `whatsapp facebook instagram youtube onedrive` |
+| `GAMES` | `yes` | `yes` · `no` (giochi nella cartella "Giochi") |
 | `AUTO_UPDATES` | `yes` | `yes` · `no` |
 | `REMOTE_ASSIST`, `RDP_ALLOW_LAN` | `yes`, `no` | |
 | `LOGIN_STYLE` | `famiglia` | `famiglia` · `default` |

@@ -51,6 +51,9 @@ DOCK_FAVORITES="${DOCK_FAVORITES:-google-chrome.desktop firefox_firefox.desktop 
 
 # ---- tranquillità (scripts/06-updates.sh, 07-remote.sh) ----
 # Aggiornamenti automatici e silenziosi di sistema (apt), snap e flatpak, senza richieste: yes | no.
+# Giochi (02-apps): solitari, prato fiorito, mahjongg, sudoku, scacchi, snake,
+# SuperTux da apt e Space Cadet Pinball da Flathub, nella cartella "Giochi"
+GAMES="${GAMES:-yes}"
 AUTO_UPDATES="${AUTO_UPDATES:-yes}"
 # Assistenza remota: Tailscale installato (login a mano alla consegna: sudo famiglia-assistenza)
 # e Desktop remoto di GNOME (RDP) pronto, raggiungibile solo attraverso Tailscale: yes | no.
@@ -66,7 +69,7 @@ PREFLIGHT="${PREFLIGHT:-yes}"
 
 export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
 export WALLPAPER LOCK_WALLPAPER NOTCH WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
-export DOCK_FAVORITES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT
+export DOCK_FAVORITES GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT
 export DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT_TAG=setup
 # shellcheck source=scripts/lib.sh

@@ -43,6 +43,7 @@ Provato il 2026-12-03 in una VM Ubuntu 26.04 (GNOME 50, Wayland, Hyper-V), con l
 | Firefox | snap ufficiale di Mozilla (quello di Ubuntu) |
 | OnlyOffice | snap ufficiale. È **predefinito** per i documenti Word, Excel, PowerPoint e OpenDocument |
 | Flatpak + Flathub | per installare altre app in futuro; si aggiornano da sole (step 06) |
+| Giochi (`GAMES=yes`) | apt: AisleRiot (solitari, FreeCell), Mines, Mahjongg, Sudoku, Chess, Nibbles, SuperTux; Flathub: Space Cadet Pinball. Tutti nella cartella **"Giochi"** della griglia, non nel dock |
 
 ### 03-webapps — WhatsApp, Facebook, Instagram, YouTube, OneDrive
 
@@ -337,6 +338,47 @@ Gli utenti creati dall'autoinstall sono coperti: lo step gira al loro primo acce
     `disable-user-extensions false`. Tutto giusto.
   - Un nuovo `./setup.sh 05` salta l'installazione (già identica) e passa la verifica.
   - Ripristino, anche da TTY: `sudo bash ~/dotfiles-famiglia/scripts/restore-gdm.sh`.
+
+## Modifica del 2026-12-03: giochi e login senza "Non elencato?"
+
+### 1. Giochi (step 02-apps, opzione `GAMES`, default `yes`)
+
+- **Da apt** (archivio Ubuntu 26.04): `aisleriot` (solitari, FreeCell), `gnome-mines`,
+  `gnome-mahjongg`, `gnome-sudoku`, `gnome-chess` (avversario `hoichess`, sua dipendenza),
+  `gnome-nibbles`, `supertux`. Controllato nei pacchetti: tutti hanno la traduzione italiana
+  (`/usr/share/locale/it/...`, SuperTux nei suoi dati) e seguono la lingua della sessione.
+- **Space Cadet Pinball da Flathub**: ID ufficiale `com.github.k4zmu2a.spacecadetpinball` (minuscolo;
+  la forma `SpaceCadetPinball` non esiste). Il pacchetto è il motore (MIT); i **dati del gioco
+  originale** (`Pinball.zip` da archive.org, con checksum) sono "extra data": li scarica e scompatta
+  flatpak durante l'installazione. **Nessun file da procurare a mano.** Lo step controlla che
+  `files/extra/Pinball/PINBALL.DAT` ci sia. Menu solo in inglese: il gioco non ha traduzioni.
+- **Cartella "Giochi"** nella griglia: `org.gnome.desktop.app-folders`, con gli 8 giochi più la
+  categoria `Game` (un gioco installato in futuro ci finisce da solo). Il dock non cambia.
+- Idempotente: secondo giro senza modifiche; Pinball reinstallato solo se manca.
+
+Prove:
+- Pinball installato in una cartella flatpak isolata e avviato nella shell di prova: parte, con il
+  tavolo e i suoni del gioco originale.
+- Shell di prova in italiano con i pacchetti apt estratti: la cartella "Giochi" contiene Solitario
+  AisleRiot, Mine, Mahjongg, Sudoku, Scacchi, Nibbles, SuperTux 2, Space Cadet Pinball; nessun gioco
+  nel dock.
+
+### 2. Login senza "Non elencato?"
+
+- GDM non ha un'impostazione solo per quel pulsante: `disable-user-list` toglierebbe tutta la lista
+  utenti. Soluzione: l'estensione del login (`login@dotfiles-famiglia`, versione 2) lo rinasconde
+  subito dopo che GNOME mostra la lista (`LoginDialog._showUserList`). Data, ora, utente e sfondo
+  non cambiano. Disattivata o tolta l'estensione, il pulsante torna.
+- `restore-gdm.sh` toglie già l'estensione: il ripristino rimette anche il pulsante.
+- Nuova prova `tests/headless-login.sh`: shell in modalità login, isolata. Prima: "Non elencato?"
+  visibile; dopo: nascosto, lista utenti visibile, orologio grande presente.
+
+### Applicato e no
+
+- **Cartella "Giochi": applicata** nella sessione (dconf utente).
+- **Giochi e login nuovo: servono root.** Da lanciare a mano: `./setup.sh 02 05`. Lo step 02
+  installa i giochi e Pinball (gli altri passi li salta); lo step 05 vede l'estensione cambiata e la
+  reinstalla. Il login nuovo si vede dal prossimo logout.
 
 ## Cosa non è stato provato
 

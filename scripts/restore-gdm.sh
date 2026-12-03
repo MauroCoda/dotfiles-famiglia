@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # restore-gdm.sh — rimette la schermata di login (GDM) com'è di default,
-# togliendo tutto ciò che ha aggiunto scripts/05-login.sh.
+# togliendo tutto ciò che ha aggiunto scripts/05-login.sh: configurazione, sfondo
+# ed estensione login@dotfiles-famiglia (orologio grande e pulsante "Non elencato?"
+# nascosto: tolta l'estensione, il pulsante torna).
 #
 # Funziona anche da TTY (Ctrl+Alt+F3), senza sessione grafica:
 #   sudo bash ~/dotfiles-famiglia/scripts/restore-gdm.sh            (oppure da utente: chiede sudo)

@@ -1,9 +1,9 @@
 {
   "uuid": "login@dotfiles-famiglia",
   "name": "Orologio del login (Famiglia)",
-  "description": "Schermata di login stile macOS: al posto dell'orologio piccolo della barra, data e ora grandi in alto al centro, come nella schermata di blocco. Installata per tutto il sistema da scripts/05-login.sh e attiva solo nel login (GDM).",
+  "description": "Schermata di login stile macOS: al posto dell'orologio piccolo della barra, data e ora grandi in alto al centro, come nella schermata di blocco; niente pulsante \"Non elencato?\". Installata per tutto il sistema da scripts/05-login.sh e attiva solo nel login (GDM).",
   "shell-version": ["50"],
   "session-modes": ["gdm"],
   "url": "https://github.com/MauroCoda/dotfiles-famiglia",
-  "version": 1
+  "version": 2
 }

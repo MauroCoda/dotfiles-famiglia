@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # App: Google Chrome, Firefox, OnlyOffice (documenti e fogli di calcolo con
 # un'interfaccia simile a Microsoft Office), Flatpak con Flathub; browser e
-# app per i documenti predefiniti.
+# app per i documenti predefiniti; giochi (GAMES=yes) nella cartella "Giochi".
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_user
 
 DEFAULT_BROWSER="${DEFAULT_BROWSER:-chrome}"
+GAMES="${GAMES:-yes}"
 ONLYOFFICE_DESKTOP=onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop
 
 # Cartella leggibile da _apt: evita il warning "unsandboxed download" quando
@@ -83,6 +84,67 @@ install_flatpak() {
   record OK "Flatpak" "apt flatpak + remote Flathub (sistema)"
 }
 
+# ---------- giochi ----------
+# Da apt (archivio Ubuntu): AisleRiot (solitari, FreeCell), GNOME Mines (prato
+# fiorito), GNOME Mahjongg, GNOME Sudoku, GNOME Chess (avversario: hoichess, sua
+# dipendenza), GNOME Nibbles (snake), SuperTux (platform 2D). Tutti con la
+# traduzione italiana nel pacchetto: seguono la lingua della sessione.
+GAMES_APT=(aisleriot gnome-mines gnome-mahjongg gnome-sudoku gnome-chess gnome-nibbles supertux)
+# Space Cadet Pinball da Flathub (ID ufficiale, minuscolo). Il pacchetto è il
+# motore (MIT); i dati del gioco originale (Pinball.zip da archive.org, con
+# checksum) li scarica e scompatta flatpak da solo all'installazione ("extra data"):
+# non serve nessun file a mano. Menu solo in inglese (il gioco non ha traduzioni).
+PINBALL_ID=com.github.k4zmu2a.spacecadetpinball
+# cartella "Giochi" della griglia app: questi più tutto ciò che ha la categoria Game
+GAMES_FOLDER=Giochi
+GAMES_DESKTOP=(sol.desktop org.gnome.Mines.desktop org.gnome.Mahjongg.desktop org.gnome.Sudoku.desktop
+  org.gnome.Chess.desktop org.gnome.Nibbles.desktop supertux2.desktop "$PINBALL_ID.desktop")
+
+install_games() {
+  if [[ "$GAMES" != yes ]]; then record SKIP "Giochi" "GAMES=no"; return 0; fi
+  apt_install "${GAMES_APT[@]}"
+  record OK "Giochi" "apt: AisleRiot, Mines, Mahjongg, Sudoku, Chess, Nibbles, SuperTux (in italiano)"
+}
+
+install_pinball() {
+  if [[ "$GAMES" != yes ]]; then record SKIP "Space Cadet Pinball" "GAMES=no"; return 0; fi
+  if ! flatpak remotes --system --columns=name 2>/dev/null | grep -qx flathub; then
+    err "Flathub non configurato (step \"Flatpak e Flathub\")"; return 1
+  fi
+  if flatpak info --system "$PINBALL_ID" >/dev/null 2>&1; then
+    skip "Space Cadet Pinball già installato"
+  else
+    log "Installo Space Cadet Pinball da Flathub (con i dati del gioco)"
+    sudo flatpak install --system -y --noninteractive flathub "$PINBALL_ID"
+    ok "Space Cadet Pinball installato"
+  fi
+  # i dati scaricati all'installazione devono esserci, altrimenti il gioco non parte
+  local loc; loc="$(flatpak info --system --show-location "$PINBALL_ID")"
+  if [[ ! -f "$loc/files/extra/Pinball/PINBALL.DAT" ]]; then
+    err "Space Cadet Pinball: mancano i dati del gioco ($loc/files/extra/Pinball/PINBALL.DAT)"; return 1
+  fi
+  record OK "Space Cadet Pinball" "Flathub $PINBALL_ID $(flatpak info --system "$PINBALL_ID" | awk -F': *' '/Versione|Version/{print $2; exit}'), dati del gioco inclusi"
+}
+
+# Cartella "Giochi" nella griglia delle app (non nel dock). App elencate più
+# categoria Game, così ci finisce anche un gioco installato in futuro.
+configure_games_folder() {
+  local f=/org/gnome/desktop/app-folders/folders/$GAMES_FOLDER/ apps
+  if [[ "$GAMES" != yes ]]; then record SKIP "Cartella Giochi" "GAMES=no"; return 0; fi
+  apps="$(printf "'%s', " "${GAMES_DESKTOP[@]}")"; apps="[${apps%, }]"
+  dset "${f}name" "'$GAMES_FOLDER'"
+  dset "${f}translate" false
+  dset "${f}apps" "$apps"
+  dset "${f}categories" "['Game']"
+  if gsettings get org.gnome.desktop.app-folders folder-children | grep -q "'$GAMES_FOLDER'"; then
+    skip "cartella $GAMES_FOLDER già nella griglia"
+  else
+    gsettings_list add org.gnome.desktop.app-folders folder-children "$GAMES_FOLDER"
+    ok "cartella $GAMES_FOLDER aggiunta alla griglia delle app"
+  fi
+  record OK "Cartella Giochi" "${#GAMES_DESKTOP[@]} giochi + categoria Game, nella griglia (non nel dock)"
+}
+
 configure_browser() {
   local id
   case "$DEFAULT_BROWSER" in
@@ -103,5 +165,8 @@ step "Firefox" install_firefox
 step "OnlyOffice" install_onlyoffice
 step "OnlyOffice predefinito" configure_office_defaults
 step "Flatpak e Flathub" install_flatpak
+step "Giochi" install_games
+step "Space Cadet Pinball" install_pinball
+step "Cartella Giochi" configure_games_folder
 step "Browser predefinito" configure_browser
 exit $(( ${STEP_FAILURES:-0} > 0 ))
