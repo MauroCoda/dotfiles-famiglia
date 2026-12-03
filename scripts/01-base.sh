@@ -100,34 +100,113 @@ configure_language() {
   record OK "Lingua" "$LOCALE: traduzioni it (sistema, GNOME, ortografia), sistema e utente; formati svizzeri"
 }
 
-# Cartelle dell'utente in italiano (Scrivania, Documenti, Scaricati, ...). Con
-# l'installazione automatica in italiano lo sono già; su un sistema nato in
-# un'altra lingua si creano quelle italiane e si tolgono le vecchie SOLO se
-# vuote (rmdir), così non si perde nulla. user-dirs.locale aggiornato: GNOME
-# non chiede più di rinominarle.
-configure_user_dirs() {
-  local conf="${XDG_CONFIG_HOME:-$HOME/.config}"
-  if [[ "$(cat "$conf/user-dirs.locale" 2>/dev/null)" == "${LOCALE%%.*}" ]]; then
-    skip "cartelle dell'utente già in ${LOCALE%%.*}"
-    record OK "Cartelle in italiano" "già a posto"
-    return 0
-  fi
-  local before=() d
-  mapfile -t before < <(for k in DESKTOP DOWNLOAD TEMPLATES PUBLICSHARE DOCUMENTS MUSIC PICTURES VIDEOS; do xdg-user-dir "$k"; done)
-  LC_ALL="$LOCALE" LANGUAGE="${LOCALE%%.*}:${LOCALE%%_*}" xdg-user-dirs-update --force
-  echo "${LOCALE%%.*}" > "$conf/user-dirs.locale"
-  local kept=()
-  for d in "${before[@]}"; do
-    [[ "$d" == "$HOME" || ! -d "$d" ]] && continue
-    # ancora in uso (stessa cartella nella nuova lingua)? allora resta
-    grep -qF "\"${d/#$HOME/\$HOME}\"" "$conf/user-dirs.dirs" && continue
-    rmdir "$d" 2>/dev/null || kept+=("$(basename "$d")")
+# Cartelle dell'utente in italiano (Scrivania, Documenti, Scaricati, Immagini,
+# Video, Musica, Modelli, Pubblici), anche su un sistema nato in un'altra lingua
+# (per esempio il primo accesso in inglese prima di questo step):
+#   1. user-dirs.dirs con i nomi italiani (xdg-user-dirs-update nella lingua scelta)
+#      e user-dirs.locale = lingua scelta: GNOME non chiede più di rinominarle;
+#   2. il contenuto delle cartelle vecchie (nomi della lingua precedente o inglesi,
+#      anche ricreate dopo da qualche app) spostato in quelle italiane SENZA
+#      sovrascrivere: un nome già presente prende il suffisso " (da Documents)";
+#      la cartella vecchia è tolta solo quando è vuota;
+#   3. segnalibri di File (~/.config/gtk-3.0/bookmarks) che puntavano alle
+#      cartelle vecchie riscritti su quelle italiane (xdg-user-dirs-update non li
+#      tocca: per questo restavano "Documents" col triangolo giallo).
+# Idempotente: al secondo giro non trova nulla da fare.
+USER_DIR_KEYS=(DESKTOP DOWNLOAD TEMPLATES PUBLICSHARE DOCUMENTS MUSIC PICTURES VIDEOS)
+declare -A USER_DIR_EN=([DESKTOP]=Desktop [DOWNLOAD]=Downloads [TEMPLATES]=Templates [PUBLICSHARE]=Public
+  [DOCUMENTS]=Documents [MUSIC]=Music [PICTURES]=Pictures [VIDEOS]=Videos)
+
+# merge_dir VECCHIA NUOVA : sposta il contenuto senza sovrascrivere, poi toglie VECCHIA se vuota
+merge_dir() {
+  local old="$1" new="$2" e base dest n
+  mkdir -p "$new"
+  shopt -s dotglob nullglob
+  for e in "$old"/*; do
+    base="$(basename "$e")"; dest="$new/$base"; n=1
+    if [[ -e "$dest" || -L "$dest" ]]; then
+      dest="$new/$base (da $(basename "$old"))"
+      while [[ -e "$dest" || -L "$dest" ]]; do n=$((n + 1)); dest="$new/$base (da $(basename "$old") $n)"; done
+    fi
+    mv -n -- "$e" "$dest"
   done
-  ok "cartelle dell'utente: $(for k in DESKTOP DOCUMENTS DOWNLOAD PICTURES; do basename "$(xdg-user-dir $k)"; done | paste -sd' ')"
-  if (( ${#kept[@]} )); then
-    notice "Cartelle con la lingua precedente NON vuote, lasciate dove sono: ${kept[*]} (spostane il contenuto a mano)."
+  shopt -u dotglob nullglob
+  rmdir -- "$old" 2>/dev/null
+}
+
+configure_user_dirs() {
+  local conf="${XDG_CONFIG_HOME:-$HOME/.config}" k d target changed=0 kept=()
+  local lang="${LOCALE%%.*}"
+  declare -A before=()
+  for k in "${USER_DIR_KEYS[@]}"; do before[$k]="$(xdg-user-dir "$k")"; done
+
+  # 1. nomi italiani e lingua delle cartelle
+  if [[ "$(cat "$conf/user-dirs.locale" 2>/dev/null)" != "$lang" ]] ||
+     [[ "$(LC_ALL="$LOCALE" LANGUAGE="$lang:${LOCALE%%_*}" gettext -d xdg-user-dirs Documents)" != "$(basename "$(xdg-user-dir DOCUMENTS)")" ]]; then
+    LC_ALL="$LOCALE" LANGUAGE="$lang:${LOCALE%%_*}" xdg-user-dirs-update --force
+    echo "$lang" > "$conf/user-dirs.locale"
+    ok "cartelle dell'utente: $(for k in DESKTOP DOCUMENTS DOWNLOAD PICTURES; do basename "$(xdg-user-dir $k)"; done | paste -sd' ')"
+    changed=1
   fi
-  record OK "Cartelle in italiano" "xdg-user-dirs ($LOCALE); vecchie cartelle vuote tolte${kept:+, non vuote lasciate: ${kept[*]}}"
+
+  # 2. contenuto delle cartelle vecchie in quelle nuove
+  for k in "${USER_DIR_KEYS[@]}"; do
+    target="$(xdg-user-dir "$k")"
+    [[ "$target" == "$HOME" ]] && continue
+    mkdir -p "$target"
+    for d in "${before[$k]}" "$HOME/${USER_DIR_EN[$k]}"; do
+      [[ "$d" != "$HOME" && "$d" != "$target" && -d "$d" && ! -L "$d" ]] || continue
+      if [[ -n "$(ls -A "$d")" ]]; then
+        merge_dir "$d" "$target"; ok "contenuto di $(basename "$d") spostato in $(basename "$target")"
+      else
+        rmdir -- "$d"; ok "tolta la cartella vuota $(basename "$d")"
+      fi
+      [[ -d "$d" ]] && kept+=("$(basename "$d")")
+      changed=1
+    done
+  done
+
+  # 3. segnalibri di File
+  local bm="$conf/gtk-3.0/bookmarks"
+  if [[ -f "$bm" ]]; then
+    local map=() newbm
+    for k in "${USER_DIR_KEYS[@]}"; do
+      target="$(xdg-user-dir "$k")"
+      for d in "${before[$k]}" "$HOME/${USER_DIR_EN[$k]}"; do
+        [[ "$d" != "$HOME" && "$d" != "$target" ]] && map+=("$d" "$target")
+      done
+    done
+    newbm="$(python3 -I - "$bm" "${map[@]}" <<'PY'
+import sys, urllib.parse
+path, pairs = sys.argv[1], sys.argv[2:]
+mapping = {urllib.parse.quote(pairs[i]): urllib.parse.quote(pairs[i + 1]) for i in range(0, len(pairs), 2)}
+out, seen = [], set()
+for line in open(path, encoding="utf-8").read().splitlines():
+    if not line.strip():
+        continue
+    uri, _, label = line.partition(" ")
+    if uri.startswith("file://") and uri[7:] in mapping:
+        uri = "file://" + mapping[uri[7:]]   # un'etichetta scelta a mano resta
+    if uri in seen:
+        continue
+    seen.add(uri)
+    out.append(uri + (" " + label if label else ""))
+print("\n".join(out))
+PY
+)"
+    if [[ "$newbm" != "$(grep -v '^[[:space:]]*$' "$bm")" ]]; then
+      cp -p "$bm" "$bm.prima-famiglia"
+      printf '%s\n' "$newbm" > "$bm"
+      ok "segnalibri di File aggiornati alle cartelle italiane (copia: $bm.prima-famiglia)"
+      changed=1
+    fi
+  fi
+
+  (( changed )) || skip "cartelle dell'utente e segnalibri già in ${lang}"
+  if (( ${#kept[@]} )); then
+    notice "Cartelle vecchie non svuotate del tutto (controlla a mano): ${kept[*]}"
+  fi
+  record OK "Cartelle in italiano" "xdg-user-dirs ($LOCALE), contenuto spostato, segnalibri aggiornati${kept:+; da controllare: ${kept[*]}}"
 }
 
 configure_timezone() {

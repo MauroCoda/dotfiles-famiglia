@@ -31,7 +31,7 @@ Provato il 2026-12-03 in una VM Ubuntu 26.04 (GNOME 50, Wayland, Hyper-V), con l
 | Aggiornamento | `apt full-upgrade`. Aspetta fino a 10 minuti il lock di apt: subito dopo l'installazione lo tiene unattended-upgrades |
 | Strumenti | curl, wget, gpg, unzip, dconf-cli, git, imagemagick (per lo sfondo del login) |
 | Lingua | `language-pack-it`, `language-pack-gnome-it`, `hunspell-it`, `hyphen-it`. Sistema: `update-locale LANG=it_CH.UTF-8 LANGUAGE=it_CH:it`. Utente: AccountsService `SetLanguage`. Formati: `org.gnome.system.locale region` |
-| Cartelle | Scrivania, Documenti, Scaricati, … (`xdg-user-dirs-update`). Le vecchie cartelle inglesi si tolgono **solo se vuote** |
+| Cartelle | Scrivania, Documenti, Scaricati, Immagini, Video, Musica, Modelli, Pubblici (`xdg-user-dirs-update`). Il contenuto delle cartelle vecchie va in quelle italiane senza sovrascrivere nulla; le vecchie si tolgono quando sono vuote. Segnalibri di File aggiornati |
 | Fuso orario | `Europe/Zurich`, orologio a 24 ore |
 | Tastiera | `KEYBOARD=ch` (Svizzera tedesca, default) o `ch-fr` (Svizzera francese). Vale per la sessione (gsettings), il login e la console (`localectl`) |
 
@@ -504,6 +504,51 @@ invece di Dash to Dock da extensions.gnome.org. È la stessa base, ma Ubuntu Doc
   - il nuovo `theme-follow`, perché la shell in esecuzione non ricarica il codice delle estensioni.
 - Fino ad allora il colore del dock con "Stile scuro" lo cambia un servizio temporaneo
   (`famiglia-dock-temporaneo`, solo per questa sessione, non nella repo).
+
+## Modifica del 2026-12-03: segnalibri di File e cartelle in italiano
+
+**Sintomo.** In File, i segnalibri Documents, Music, Pictures, Videos e Downloads avevano il
+triangolo giallo ("Impossibile trovare ~/Documents").
+
+**Stato reale trovato:**
+- `~/.config/user-dirs.dirs` era già giusto: Scrivania, Scaricati, Modelli, Pubblici, Documenti,
+  Musica, Immagini, Video.
+- Le cartelle italiane esistevano, tutte vuote; le inglesi non c'erano più.
+- `user-dirs.locale` era `it_CH`.
+- Solo `~/.config/gtk-3.0/bookmarks` puntava ancora ai nomi inglesi.
+
+**Causa.** Al primo accesso la sessione era in inglese, e GNOME (`xdg-user-dirs-gtk`) ha creato i
+segnalibri con le cartelle inglesi. Poi lo step 01 ha rinominato le cartelle con
+`xdg-user-dirs-update`, che **non aggiorna i segnalibri**. Lo fa solo la finestra di GNOME
+"Rinominare le cartelle?", che lo step evita apposta.
+
+**Correzione nello step "Cartelle in italiano" (`configure_user_dirs`, step 01).** Non si ferma più
+solo perché `user-dirs.locale` è già italiano. A ogni giro:
+1. nomi italiani in `user-dirs.dirs`, se mancano, e `user-dirs.locale` = lingua scelta, così GNOME
+   non chiede più di rinominare;
+2. per ogni cartella, quella vecchia (nome precedente o nome inglese standard, anche se un'app
+   l'ha ricreata dopo):
+   - il contenuto, file nascosti compresi, va in quella italiana con `mv -n`;
+   - un nome già presente prende il suffisso " (da Documents)";
+   - la cartella vecchia si toglie solo se è rimasta vuota, altrimenti l'avviso finale la nomina;
+3. segnalibri che puntano alle cartelle vecchie riscritti su quelle italiane:
+   - le etichette scelte a mano restano;
+   - i doppioni si tolgono;
+   - copia del file precedente in `bookmarks.prima-famiglia`.
+
+Vale per gli utenti dell'autoinstall: lo step gira per l'utente che lancia `setup.sh`, qualunque
+sia la lingua del suo primo accesso.
+
+**Prove** in una home finta con le cartelle inglesi piene:
+- file normali, nascosti e sottocartelle spostati;
+- conflitto risolto con "conflitto.txt (da Documents)", senza perdere nessuna delle due versioni;
+- cartelle inglesi tolte;
+- segnalibri italiani, con l'etichetta "Le mie foto" conservata;
+- secondo giro: nessuna modifica.
+
+**Nella sessione:** segnalibri aggiornati, con copia in
+`~/.config/gtk-3.0/bookmarks.prima-famiglia`. Non c'era contenuto da spostare. Secondo giro: nulla
+da fare.
 
 ## Cosa non è stato provato
 
