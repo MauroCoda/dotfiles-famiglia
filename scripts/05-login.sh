@@ -98,7 +98,7 @@ validate() {
 apply_famiglia() {
   apt_install imagemagick
   local tmp scheme=default; tmp="$(mktemp -d)"
-  [[ "$THEME" == dark ]] && scheme=prefer-dark
+  [[ "$THEME" == dark || "$THEME" == oled ]] && scheme=prefer-dark
   # 1. sfondo sfocato e scurito, leggibile da GDM
   magick "$DOTFILES_DIR/assets/wallpapers/$LOCK_WALLPAPER" -resize 2560x -blur "$BLUR" \
     -modulate "$BRIGHTNESS" -quality 90 -strip "$tmp/login.jpg"

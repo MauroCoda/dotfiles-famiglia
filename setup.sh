@@ -25,8 +25,12 @@ DEFAULT_BROWSER="${DEFAULT_BROWSER:-chrome}"
 WEBAPPS="${WEBAPPS:-whatsapp facebook instagram youtube onedrive onedrive-foto}"
 
 # ---- aspetto (scripts/04-look.sh, 05-login.sh) ----
-# Tema: light (chiaro, più leggibile: default) | dark (scuro).
+# Stile: light (Chiaro, più leggibile: default) | dark (Scuro) | oled (nero puro) |
+# glass (pannelli velati e sfocati). Si cambia anche dopo, dal menu rapido ("Stile").
 THEME="${THEME:-light}"
+# Stile Glass: auto (offerto solo con grafica accelerata, non software/llvmpipe come
+# nelle VM, e almeno 8 GB di RAM) | force (sempre) | no (mai).
+GLASS="${GLASS:-auto}"
 # Testi più grandi del normale: fattore di scala del testo (1.0 = normale, 1.25 = +25%, 1.5 = +50%).
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 # Dimensione del puntatore del mouse in px (24 = normale, 32, 48 = grande, 64 = molto grande).
@@ -76,7 +80,7 @@ EXTRA_APPS="${EXTRA_APPS-chiedi}"
 PREFLIGHT="${PREFLIGHT:-yes}"
 # =======================================================
 
-export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
+export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME GLASS TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
 export WALLPAPER LOCK_WALLPAPER NOTCH DESKTOP_WIDGETS WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
 export DOCK_FAVORITES GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT EXTRA_APPS
 export DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

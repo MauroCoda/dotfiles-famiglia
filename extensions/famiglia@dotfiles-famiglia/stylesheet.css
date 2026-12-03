@@ -430,3 +430,204 @@
   font-weight: bold;
   text-align: center;
 }
+
+/* ==== Stile OLED (styles.js: classe .famiglia-oled su Main.uiGroup) ====
+   Nero puro sopra il tema WhiteSur scuro, con bordi sottili per separare gli
+   elementi dal fondo nero. Regole riprese dalla variante OLED della repo
+   personale di riferimento: ogni regola ha una classe in più di quella del
+   tema, quindi vince; dove il tema usa !important lo si usa anche qui.
+   Testo principale bianco, secondario grigio chiaro (#b4b4b4: 10:1 sul nero);
+   accento blu (#0a84ff) per oggi e per le voci attive. */
+.famiglia-oled .popup-menu-content,
+.famiglia-oled .candidate-popup-content,
+.famiglia-oled .modal-dialog,
+.famiglia-oled .notification-banner,
+.famiglia-oled .switcher-list,
+.famiglia-oled .osd-window,
+.famiglia-oled .resize-popup,
+.famiglia-oled .workspace-switcher-container,
+.famiglia-oled .app-folder-dialog {
+  background-color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+.famiglia-oled .popup-menu,
+.famiglia-oled .popup-menu-content,
+.famiglia-oled .modal-dialog,
+.famiglia-oled .notification-banner,
+.famiglia-oled .switcher-list,
+.famiglia-oled .popup-menu-item {
+  color: #ffffff;
+}
+.famiglia-oled .popup-menu-item:checked {
+  background-color: #161616 !important;
+  color: #ffffff !important;
+}
+.famiglia-oled .popup-sub-menu {
+  background-color: #0d0d0d !important;
+}
+.famiglia-oled .popup-separator-menu-item .popup-separator-menu-item-separator {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+/* menu rapido */
+.famiglia-oled .quick-toggle,
+.famiglia-oled .quick-toggle-has-menu .quick-toggle-menu-button,
+.famiglia-oled .quick-settings .button,
+.famiglia-oled .quick-settings .icon-button {
+  background-color: #161616 !important;
+  color: #ffffff;
+}
+.famiglia-oled .quick-toggle:hover,
+.famiglia-oled .quick-toggle-has-menu .quick-toggle-menu-button:hover,
+.famiglia-oled .quick-settings .icon-button:hover {
+  background-color: #262626 !important;
+}
+.famiglia-oled .quick-toggle:checked,
+.famiglia-oled .quick-toggle-has-menu .quick-toggle-menu-button:checked {
+  background-color: #0a84ff !important;
+  color: #ffffff;
+}
+.famiglia-oled .quick-toggle-menu {
+  background-color: #0d0d0d !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+.famiglia-oled .quick-slider .slider {
+  -barlevel-active-background-color: #0a84ff;
+}
+/* calendario e notifiche */
+.famiglia-oled .message,
+.famiglia-oled .popup-menu .message {
+  background-color: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+.famiglia-oled .message:hover,
+.famiglia-oled .popup-menu .message:hover {
+  background-color: #1c1c1c;
+}
+.famiglia-oled .message.notification-banner {
+  background-color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.famiglia-oled .events-button,
+.famiglia-oled .world-clocks-button,
+.famiglia-oled .weather-button,
+.famiglia-oled .hotplug-notification-item {
+  background-color: #121212;
+  color: #b4b4b4;
+}
+.famiglia-oled .events-button:hover,
+.famiglia-oled .world-clocks-button:hover,
+.famiglia-oled .weather-button:hover {
+  background-color: #1c1c1c;
+}
+.famiglia-oled .calendar,
+.famiglia-oled .datemenu-calendar-column,
+.famiglia-oled .datemenu-displays-box {
+  background-color: transparent;
+}
+.famiglia-oled .calendar-day,
+.famiglia-oled .datemenu-today-button .date-label,
+.famiglia-oled .calendar-month-label {
+  color: #ffffff;
+}
+.famiglia-oled .calendar .calendar-day-heading,
+.famiglia-oled .calendar-other-month,
+.famiglia-oled .events-button .event-time,
+.famiglia-oled .datemenu-today-button .day-label {
+  color: #b4b4b4 !important;
+}
+.famiglia-oled .calendar-today,
+.famiglia-oled .calendar-today:selected {
+  background-color: #0a84ff !important;
+  color: #ffffff !important;
+}
+.famiglia-oled .calendar-day:selected {
+  background-color: #262626;
+}
+.famiglia-oled .modal-dialog .modal-dialog-button {
+  background-color: #161616;
+  color: #ffffff;
+}
+.famiglia-oled .modal-dialog .modal-dialog-button:hover {
+  background-color: #262626;
+}
+/* panoramica, griglia app */
+.famiglia-oled #overviewGroup,
+.famiglia-oled .workspace-animation {
+  background-color: #000000;
+}
+.famiglia-oled .search-section-content {
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.famiglia-oled #overview .search-entry {
+  background-color: #161616;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+/* dock: fondo nero dal colore (theme-follow), qui solo il bordo */
+.famiglia-oled #dashtodockContainer.bottom #dash .dash-background {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: none;
+}
+/* widget */
+.famiglia-widget.famiglia-widget-oled {
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+.famiglia-widget-oled .famiglia-widget-weekday,
+.famiglia-widget-oled .famiglia-widget-weekend,
+.famiglia-widget-oled .famiglia-widget-desc { color: #b4b4b4; }
+.famiglia-widget-oled .famiglia-widget-today { background-color: #0a84ff; }
+
+/* ==== Stile Glass (styles.js: classe .famiglia-glass su Main.uiGroup) ====
+   Sopra il tema WhiteSur chiaro: pannelli velati (bianco al 55-65%) sopra la
+   sfocatura di ciò che sta dietro (Shell.BlurEffect, messa da styles.js su
+   calendario, menu rapido, widget e fondo del dock). Il velo è abbastanza
+   coprente da tenere il testo scuro leggibile anche su sfondi neri (fondo
+   risultante almeno grigio chiaro: contrasto del testo #1d1d1f sopra 6:1). */
+.famiglia-glass .popup-menu-content.datemenu-popover,
+.famiglia-glass .popup-menu-content.quick-settings {
+  background-color: rgba(246, 246, 248, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+  color: #1d1d1f;
+}
+.famiglia-glass .quick-toggle,
+.famiglia-glass .quick-toggle-has-menu .quick-toggle-menu-button,
+.famiglia-glass .quick-settings .icon-button,
+.famiglia-glass .events-button,
+.famiglia-glass .world-clocks-button,
+.famiglia-glass .weather-button,
+.famiglia-glass .datemenu-popover .message {
+  background-color: rgba(255, 255, 255, 0.55) !important;
+  color: #1d1d1f;
+}
+.famiglia-glass .quick-toggle:hover,
+.famiglia-glass .quick-toggle-has-menu .quick-toggle-menu-button:hover,
+.famiglia-glass .quick-settings .icon-button:hover,
+.famiglia-glass .events-button:hover,
+.famiglia-glass .world-clocks-button:hover,
+.famiglia-glass .weather-button:hover {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+}
+.famiglia-glass .quick-toggle:checked,
+.famiglia-glass .quick-toggle-has-menu .quick-toggle-menu-button:checked {
+  background-color: #0a84ff !important;
+  color: #ffffff;
+}
+.famiglia-glass .quick-toggle-menu {
+  background-color: rgba(255, 255, 255, 0.7) !important;
+}
+.famiglia-glass #dashtodockContainer.bottom #dash .dash-background {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.famiglia-widget.famiglia-widget-glass {
+  background-color: rgba(246, 246, 248, 0.58);
+  color: #1d1d1f;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}

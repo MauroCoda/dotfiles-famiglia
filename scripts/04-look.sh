@@ -11,6 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_user
 
 THEME="${THEME:-light}"
+GLASS="${GLASS:-auto}"
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
 DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-40}"
@@ -44,11 +45,16 @@ PREFLIGHT_STAMP="$STATE_DIR/extensions.preflight-ok"
 : > "$WANTED_FILE"; : > "$DROPPED_FILE"
 SHELL_MAJOR="$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)"
 
+# Stili (Famiglia Tweaks, styles.js): light = Chiaro, dark = Scuro, oled = Scuro
+# con nero puro, glass = Chiaro con pannelli velati e sfocati (solo se il PC lo
+# regge: vedi GLASS). GTK_THEME = tema della shell; GTK3_THEME = tema delle app GTK3.
 case "$THEME" in
-  light) GTK_THEME=WhiteSur-Light; ICON_THEME=WhiteSur-light; COLOR_SCHEME=default;     WS_COLOR=light ;;
-  dark)  GTK_THEME=WhiteSur-Dark;  ICON_THEME=WhiteSur-dark;  COLOR_SCHEME=prefer-dark; WS_COLOR=dark ;;
-  *) err "THEME deve essere light o dark (è '$THEME')"; exit 1 ;;
+  light|glass) GTK_THEME=WhiteSur-Light; ICON_THEME=WhiteSur-light; COLOR_SCHEME=default;     WS_COLOR=light ;;
+  dark|oled)   GTK_THEME=WhiteSur-Dark;  ICON_THEME=WhiteSur-dark;  COLOR_SCHEME=prefer-dark; WS_COLOR=dark ;;
+  *) err "THEME deve essere light, dark, oled o glass (è '$THEME')"; exit 1 ;;
 esac
+OLED_GTK3=WhiteSur-Dark-OLED
+GTK3_THEME="$GTK_THEME"; [[ "$THEME" == oled ]] && GTK3_THEME="$OLED_GTK3"
 
 if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
   err "Nessuna sessione utente D-Bus: lancia 04-look.sh dall'interno di una sessione GNOME."
@@ -253,12 +259,50 @@ use_ubuntu_dock() {
   record OK "Ubuntu Dock" "dock di sistema attivo; Dash2Dock Animated tolto"
 }
 
+# ---------- nero OLED per le app ----------
+# Per lo stile OLED, senza toccare i file di WhiteSur (CSS ripresi dalla repo
+# personale di riferimento, themes/oled/):
+#   - app GTK3: tema ~/.themes/WhiteSur-Dark-OLED = WhiteSur-Dark + nero; il
+#     selettore lo mette in gtk-theme, e le app aperte cambiano subito;
+#   - app GTK4/libadwaita: ~/.config/gtk-4.0/famiglia-oled.css = gtk-Dark.css di
+#     WhiteSur + nero; con OLED Famiglia Tweaks fa puntare lì gtk-dark.css (le
+#     app lo leggono all'apertura).
+install_oled_theme() {
+  local src="$DOTFILES_DIR/themes/oled" t3="$HOME/.themes/$OLED_GTK3" g4="$HOME/.config/gtk-4.0" tmp
+  if [[ ! -f "$HOME/.themes/WhiteSur-Dark/gtk-3.0/gtk.css" ]]; then
+    warn "manca WhiteSur-Dark: niente nero OLED per le app"; record SKIP "Nero OLED per le app" "manca WhiteSur-Dark"; return 0
+  fi
+  tmp="$(mktemp)"
+  { echo '/* Ubuntu Famiglia: WhiteSur-Dark + nero OLED (scripts/04-look.sh, da themes/oled/gtk-3.0.css) */'
+    echo '@import url("../../WhiteSur-Dark/gtk-3.0/gtk.css");'; echo; cat "$src/gtk-3.0.css"; } > "$tmp"
+  install_user_file "$tmp" "$t3/gtk-3.0/gtk.css" 0644 "tema GTK3 $OLED_GTK3"
+  printf '[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\nComment=WhiteSur-Dark con nero OLED (Ubuntu Famiglia)\n\n[X-GNOME-Metatheme]\nGtkTheme=%s\n' \
+    "$OLED_GTK3" "$OLED_GTK3" > "$tmp"
+  install_user_file "$tmp" "$t3/index.theme" 0644 "$OLED_GTK3/index.theme"
+  if [[ -f "$g4/gtk-Dark.css" ]]; then
+    { echo '/* Ubuntu Famiglia: gtk-Dark.css di WhiteSur + nero OLED (scripts/04-look.sh, da themes/oled/gtk-4.0.css) */'
+      echo '@import url("gtk-Dark.css");'; echo; cat "$src/gtk-4.0.css"; } > "$tmp"
+    install_user_file "$tmp" "$g4/famiglia-oled.css" 0644 "$g4/famiglia-oled.css"
+    # con THEME=oled già da ora (poi lo tiene allineato Famiglia Tweaks); mai al
+    # posto di un file vero dell'utente
+    if [[ -L "$g4/gtk-dark.css" ]]; then
+      local want="$g4/gtk-Dark.css"; [[ "$THEME" == oled ]] && want="$g4/famiglia-oled.css"
+      if [[ "$(readlink "$g4/gtk-dark.css")" != "$want" ]]; then ln -sfn "$want" "$g4/gtk-dark.css"; ok "gtk-dark.css -> $(basename "$want")"; fi
+    fi
+  else
+    warn "manca $g4/gtk-Dark.css (WhiteSur per libadwaita): app GTK4 senza nero OLED"
+  fi
+  rm -f "$tmp"
+  record OK "Nero OLED per le app" "GTK3 $OLED_GTK3, GTK4 famiglia-oled.css"
+}
+
 # ---------- impostazioni ----------
 
 apply_settings() {
   local iface=org.gnome.desktop.interface
   gset $iface color-scheme "$COLOR_SCHEME"
-  gset $iface gtk-theme "$GTK_THEME"
+  if [[ -f "$HOME/.themes/$GTK3_THEME/gtk-3.0/gtk.css" ]]; then gset $iface gtk-theme "$GTK3_THEME"
+  else gset $iface gtk-theme "$GTK_THEME"; fi
   gset $iface icon-theme "$ICON_THEME"
   gset $iface cursor-theme WhiteSur-cursors
   gset $iface font-name 'Inter 11'
@@ -334,13 +378,13 @@ custom-background-color true
 multi-monitor false
 disable-overview-on-startup true
 UDOCK
-  # fondo secondo lo stile attivo (apply_settings l'ha già messo da THEME; se poi
-  # l'utente ha scelto "Stile scuro", Famiglia Tweaks lo segue: non va ribaltato)
-  if [[ "$(gsettings get org.gnome.desktop.interface color-scheme)" != "'prefer-dark'" ]]; then
-    dset $d/background-color "'$DOCK_COLOR_LIGHT'"; dset $d/background-opacity "$DOCK_OPACITY_LIGHT"
-  else
-    dset $d/background-color "'$DOCK_COLOR_DARK'"; dset $d/background-opacity "$DOCK_OPACITY_DARK"
-  fi
+  # fondo secondo lo stile scelto (THEME); Glass lo rimette Famiglia Tweaks
+  # quando lo stile è davvero attivo (serve la sfocatura)
+  case "$THEME" in
+    dark) dset $d/background-color "'$DOCK_COLOR_DARK'"; dset $d/background-opacity "$DOCK_OPACITY_DARK" ;;
+    oled) dset $d/background-color "'#000000'"; dset $d/background-opacity 1.0 ;;
+    *)    dset $d/background-color "'$DOCK_COLOR_LIGHT'"; dset $d/background-opacity "$DOCK_OPACITY_LIGHT" ;;
+  esac
   # Blur my Shell: niente sfocatura sul dock (il fondo velato basta e resta del
   # colore scelto); col notch il pannello resta trasparente.
   dset /org/gnome/shell/extensions/blur-my-shell/dash-to-dock/blur false
@@ -464,12 +508,17 @@ configure_tweaks() {
   dset $p/dock-color-dark "'$DOCK_COLOR_DARK'"
   dset $p/dock-opacity-light "'$DOCK_OPACITY_LIGHT'"
   dset $p/dock-opacity-dark "'$DOCK_OPACITY_DARK'"
+  # stile scelto (selettore nel menu rapido: Chiaro, Scuro, OLED, Glass) e regola
+  # per Glass: auto = solo con grafica accelerata e almeno 8 GB di RAM
+  dset $p/style "'$THEME'"
+  case "$GLASS" in force) dset $p/glass-mode "'force'" ;; no) dset $p/glass-mode "'off'" ;; *) dset $p/glass-mode "'auto'" ;; esac
+  if [[ -f "$HOME/.themes/$OLED_GTK3/gtk-3.0/gtk.css" ]]; then dset $p/gtk-theme-oled "'$OLED_GTK3'"; fi
   dset $p/theme-follow true
   # chiavi del dock di prima (Dash2Dock), non più nello schema
   local old; for old in dock-minimize-target dock-background-light dock-background-dark; do
     [[ -n "$(dconf read "$p/$old")" ]] && dconf reset "$p/$old"
   done
-  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, widget sul desktop=$DESKTOP_WIDGETS, menu, app GTK3 e dock chiari/scuri secondo lo stile"
+  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, widget sul desktop=$DESKTOP_WIDGETS, stile $THEME (selettore Chiaro/Scuro/OLED/Glass nel menu rapido, Glass=$GLASS)"
 }
 
 # ---------- sfondi e schermata di blocco ----------
@@ -643,6 +692,7 @@ activate_extensions() {
 
 step "Dipendenze temi e font Inter" install_deps
 step "Tema WhiteSur GTK" install_gtk_theme
+step "Nero OLED per le app" install_oled_theme
 step "Icone WhiteSur" install_icon_theme
 step "Cursori WhiteSur" install_cursor_theme
 step "Preparazione estensioni" prepare_extensions

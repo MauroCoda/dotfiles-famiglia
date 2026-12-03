@@ -29,6 +29,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {WeatherWatcher} from './notchServices.js';
+import {effectiveStyle, setBlur} from './styles.js';
 
 const MARGIN = 24;      // dai bordi dell'area di lavoro, px logici
 const SPACING = 16;     // tra un widget e l'altro nella colonna predefinita
@@ -114,6 +115,8 @@ export class DesktopWidgets {
             'restacked', () => this._restack(),
             this);
         this._settings.connectObject(
+            'changed::style', () => this._syncScheme(),
+            'changed::glass-mode', () => this._syncScheme(),
             'changed::desktop-widgets-layout', () => this._layout(),
             'changed::weather-location', () => this._startWeather(),
             this);
@@ -388,13 +391,17 @@ export class DesktopWidgets {
     }
 
     // ---------- contenuti ----------
+    // scuri con lo stile scuro di GNOME; in più neri con OLED, velati e
+    // sfocati con Glass (styles.js)
     _syncScheme() {
         const dark = this._iface.get_string('color-scheme') === 'prefer-dark';
+        const style = effectiveStyle(this._settings);
+        const set = (c, cls, on) => on ? c.add_style_class_name(cls) : c.remove_style_class_name(cls);
         for (const c of Object.values(this._cards)) {
-            if (dark)
-                c.add_style_class_name('famiglia-widget-dark');
-            else
-                c.remove_style_class_name('famiglia-widget-dark');
+            set(c, 'famiglia-widget-dark', dark);
+            set(c, 'famiglia-widget-oled', style === 'oled');
+            set(c, 'famiglia-widget-glass', style === 'glass');
+            setBlur(c, style === 'glass');
         }
     }
 

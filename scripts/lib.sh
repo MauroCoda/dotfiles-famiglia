@@ -247,7 +247,8 @@ check_options() {
   local bad=0 v
   _opt() { err "$1"; bad=1; }
   case "${KEYBOARD:-ch}" in ch|ch-fr) ;; *) _opt "KEYBOARD deve essere ch o ch-fr (è '$KEYBOARD')" ;; esac
-  case "${THEME:-light}" in light|dark) ;; *) _opt "THEME deve essere light o dark (è '$THEME')" ;; esac
+  case "${THEME:-light}" in light|dark|oled|glass) ;; *) _opt "THEME deve essere light, dark, oled o glass (è '$THEME')" ;; esac
+  case "${GLASS:-auto}" in auto|force|no) ;; *) _opt "GLASS deve essere auto, force o no (è '$GLASS')" ;; esac
   case "${DEFAULT_BROWSER:-chrome}" in chrome|firefox) ;; *) _opt "DEFAULT_BROWSER deve essere chrome o firefox (è '$DEFAULT_BROWSER')" ;; esac
   case "${LOGIN_STYLE:-famiglia}" in famiglia|default) ;; *) _opt "LOGIN_STYLE deve essere famiglia o default (è '$LOGIN_STYLE')" ;; esac
   case "${PREFLIGHT:-yes}" in yes|always|no) ;; *) _opt "PREFLIGHT deve essere yes, always o no (è '$PREFLIGHT')" ;; esac
@@ -286,7 +287,7 @@ check_options() {
 # default_wallpaper : lo sfondo del desktop scelto (WALLPAPER) o quello del tema
 default_wallpaper() {
   if [[ -n "${WALLPAPER:-}" ]]; then echo "$WALLPAPER"
-  elif [[ "${THEME:-light}" == dark ]]; then echo notte.jpg
+  elif [[ "${THEME:-light}" == dark || "${THEME:-light}" == oled ]]; then echo notte.jpg
   else echo lago.jpg; fi
 }
 # default_lock_wallpaper : sfondo di blocco e login (LOCK_WALLPAPER o lo sfondo del desktop)

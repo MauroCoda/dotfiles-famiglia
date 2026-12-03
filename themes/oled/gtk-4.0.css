@@ -1,0 +1,89 @@
+/* Variante OLED (nero pece) per le app GTK4/libadwaita.
+   04-look.sh scrive ~/.config/gtk-4.0/gtk.css = @import del tema WhiteSur
+   (gtk-Dark.css, invariato) + questo file. Si ridefiniscono i colori con nome
+   di libadwaita, che WhiteSur usa per finestre, barre del titolo, barre
+   laterali, elenchi e popover; poche regole in fondo per campi di testo e
+   card, che nel tema usano colori propri.
+
+   Fondo: #000000. Superfici rialzate: #0d0d0d (card), #141414 (campi di
+   testo, popover), con bordi bianchi al 12-16%. Testo principale bianco,
+   secondario grigio chiaro (opacità 0.72 → ~#b8b8b8, contrasto 10,6:1). */
+
+@define-color window_bg_color #000000;
+@define-color window_fg_color #ffffff;
+@define-color view_bg_color #000000;
+@define-color view_fg_color #ffffff;
+@define-color headerbar_bg_color #000000;
+@define-color headerbar_fg_color #ffffff;
+@define-color headerbar_backdrop_color #000000;
+@define-color headerbar_border_color rgba(255, 255, 255, 0.16);
+@define-color headerbar_shade_color rgba(255, 255, 255, 0.12);
+@define-color headerbar_darker_shade_color rgba(255, 255, 255, 0.16);
+@define-color sidebar_bg_color #000000;
+@define-color sidebar_fg_color #ffffff;
+@define-color sidebar_backdrop_color #000000;
+@define-color sidebar_shade_color rgba(255, 255, 255, 0.12);
+@define-color sidebar_border_color rgba(255, 255, 255, 0.12);
+@define-color secondary_sidebar_bg_color #000000;
+@define-color secondary_sidebar_fg_color #ffffff;
+@define-color secondary_sidebar_backdrop_color #000000;
+@define-color secondary_sidebar_shade_color rgba(255, 255, 255, 0.12);
+@define-color secondary_sidebar_border_color rgba(255, 255, 255, 0.12);
+@define-color card_bg_color #0d0d0d;
+@define-color card_fg_color #ffffff;
+@define-color card_shade_color rgba(255, 255, 255, 0.12);
+@define-color dialog_bg_color #000000;
+@define-color dialog_fg_color #ffffff;
+@define-color popover_bg_color #141414;
+@define-color popover_fg_color #ffffff;
+@define-color popover_shade_color rgba(0, 0, 0, 0.5);
+@define-color thumbnail_bg_color #141414;
+@define-color thumbnail_fg_color #ffffff;
+@define-color shade_color rgba(0, 0, 0, 0.5);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.9);
+
+:root {
+  --dim-opacity: 72%;
+  --border-opacity: 16%;
+  --overview-bg-color: #000000;
+}
+
+/* campi di testo: rialzati e con un bordo sottile (nel tema hanno il colore
+   delle viste, che qui è nero) */
+entry,
+spinbutton,
+.linked > entry:not(:only-child),
+searchbar > revealer > box entry,
+headerbar entry,
+row.entry,
+.card,
+list.boxed-list,
+list.boxed-list-separate > row,
+listview.content:not(.conversation-listbox),
+list.content:not(.conversation-listbox) {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+entry,
+spinbutton,
+.linked > entry:not(:only-child),
+searchbar > revealer > box entry,
+headerbar entry {
+  background-color: #141414;
+}
+entry:focus-within,
+spinbutton:focus-within,
+.linked > entry:focus-within:not(:only-child),
+headerbar entry:focus-within {
+  background-color: #161616;
+}
+.card,
+list.boxed-list,
+list.boxed-list-separate > row,
+listview.content:not(.conversation-listbox),
+list.content:not(.conversation-listbox) {
+  background-color: #0d0d0d;
+}
+popover > contents,
+popover > arrow {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}

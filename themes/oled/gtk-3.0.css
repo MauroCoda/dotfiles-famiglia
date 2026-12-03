@@ -1,0 +1,107 @@
+/* Variante OLED (nero pece) per le app GTK3 (Remmina, finestre di dialogo
+   di Chrome, ecc.). 04-look.sh lo scrive in ~/.config/gtk-3.0/gtk.css tra
+   due righe-marcatore. In GTK3 il CSS dell'utente ha priorità sul tema
+   (WhiteSur-Dark, che usa colori fissi e non i colori con nome), quindi
+   qui bastano selettori semplici; gli stati :selected/:hover sono ripetuti
+   perché una regola senza stato li coprirebbe. */
+
+@define-color theme_bg_color #000000;
+@define-color theme_base_color #000000;
+@define-color bg_color #000000;
+@define-color base_color #000000;
+@define-color theme_fg_color #ffffff;
+@define-color fg_color #ffffff;
+
+window.background,
+.background,
+.background.csd,
+dialog.background,
+messagedialog.background,
+messagedialog .titlebar,
+headerbar,
+.titlebar,
+headerbar.default-decoration,
+toolbar,
+menubar,
+.menubar,
+.sidebar,
+placessidebar,
+stacksidebar,
+searchbar > revealer > box,
+actionbar > revealer > box,
+notebook > header,
+notebook > stack:not(:only-child),
+notebook > header > tabs > tab:checked,
+.view,
+iconview,
+treeview.view,
+textview text,
+scrolledwindow viewport {
+  background-color: #000000;
+  background-image: none;
+}
+/* Icone del desktop (DING): una finestra GTK3 a tutto schermo sopra lo
+   sfondo, resa trasparente da DING con priorità "applicazione". Il nero qui
+   sopra (priorità "utente") la coprirebbe e lo sfondo scelto non si
+   vedrebbe più: deve restare trasparente. */
+window.background.desktopwindow {
+  background-color: transparent;
+  background-image: none;
+}
+headerbar,
+.titlebar {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+.view:selected,
+iconview:selected,
+treeview.view:selected,
+.view:selected:focus,
+treeview.view:selected:focus {
+  background-color: @theme_selected_bg_color;
+  color: #ffffff;
+}
+treeview.view:hover {
+  background-color: #161616;
+}
+
+/* superfici rialzate */
+menu,
+.menu,
+.context-menu,
+popover.background,
+.csd popover.background,
+tooltip.background {
+  background-color: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+menu menuitem:hover,
+.menu menuitem:hover {
+  background-color: @theme_selected_bg_color;
+}
+entry,
+spinbutton:not(.vertical),
+textview border {
+  background-color: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+frame > border,
+list,
+.frame {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+list {
+  background-color: #0d0d0d;
+}
+list row:selected {
+  background-color: @theme_selected_bg_color;
+}
+.dim-label,
+label.dim-label {
+  color: #b4b4b4;
+  opacity: 1;
+}
+treeview.view > header > button {
+  background-color: #0d0d0d;
+  border-color: rgba(255, 255, 255, 0.12);
+}
