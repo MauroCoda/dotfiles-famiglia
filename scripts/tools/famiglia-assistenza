@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# famiglia-assistenza — prepara l'assistenza remota alla consegna del PC.
+# Da lanciare UNA volta dall'utente di famiglia, nella sua sessione grafica
+# (il Desktop remoto di GNOME è per-utente). Installato da scripts/07-remote.sh
+# in /usr/local/bin. Niente chiavi né password salvate nella repo: le scrive
+# chi fa la consegna, qui.
+#
+# Uso:  famiglia-assistenza            login a Tailscale (se serve) + password del Desktop remoto
+#       famiglia-assistenza stato      solo lo stato (Tailscale, Desktop remoto, firewall)
+#       famiglia-assistenza password   cambia solo utente/password del Desktop remoto
+set -uo pipefail
+
+b() { printf '\033[1m%s\033[0m\n' "$*"; }
+ok() { printf '  \033[32m✔\033[0m %s\n' "$*"; }
+ko() { printf '  \033[31m✘\033[0m %s\n' "$*"; }
+
+if (( EUID == 0 )); then
+  echo "Lancialo come utente di famiglia (non root): sudo viene chiesto quando serve."; exit 1
+fi
+if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
+  echo "Serve la sessione grafica dell'utente: apri un terminale nel desktop e rilancia."; exit 1
+fi
+
+ts_state() { tailscale status --json --peers=false 2>/dev/null | sed -n 's/^[[:space:]]*"BackendState": "\([A-Za-z]*\)".*/\1/p' | head -n1; }
+
+status() {
+  b "Tailscale"
+  if ! command -v tailscale >/dev/null; then ko "non installato (./setup.sh 07)"
+  elif [[ "$(ts_state)" == Running ]]; then
+    ok "collegato: $(tailscale ip -4 2>/dev/null | head -1)  ($(tailscale status --json --peers=false 2>/dev/null | sed -n 's/^[[:space:]]*"DNSName": "\([^"]*\)\.".*/\1/p' | head -1))"
+  else ko "non collegato (stato: $(ts_state))"; fi
+  b "Desktop remoto (RDP)"
+  local st; st="$(grdctl status --show-credentials 2>/dev/null)"
+  grep -q 'Status: enabled' <<<"$(sed -n '/^RDP:/,$p' <<<"$st")" && ok "acceso, porta $(awk -F': ' '/Port:/{print $2; exit}' <<<"$st")" || ko "spento"
+  grep -q 'View-only: no' <<<"$st" && ok "controllo di mouse e tastiera permesso" || ko "solo visione"
+  if grep -q 'Username: [^ (]' <<<"$st"; then ok "utente: $(awk -F': ' '/Username:/{print $2; exit}' <<<"$st")"; else ko "nessuna password impostata"; fi
+  local fp; fp="$(awk -F': ' '/TLS fingerprint:/{print $2; exit}' <<<"$st")"
+  [[ -n "$fp" ]] && ok "impronta del certificato: $fp"
+  b "Firewall"
+  if sudo -n true 2>/dev/null || [[ "${1:-}" == sudo ]]; then
+    sudo ufw status | sed 's/^/  /'
+  else
+    echo "  (per vedere le regole: sudo ufw status)"
+  fi
+}
+
+login_tailscale() {
+  b "1) Tailscale"
+  if [[ "$(ts_state)" == Running ]]; then ok "già collegato"; return 0; fi
+  echo "  Si apre un indirizzo: aprilo nel browser e accedi con il TUO account Tailscale."
+  # --operator: l'utente può accendere/spegnere Tailscale senza sudo
+  sudo tailscale up --operator="$USER" || { ko "tailscale up non riuscito"; return 1; }
+  ok "collegato: $(tailscale ip -4 2>/dev/null | head -1)"
+  echo "  Consiglio: nella console di Tailscale disattiva la scadenza della chiave di questo PC"
+  echo "  (Machines ▸ … ▸ Disable key expiry), così l'assistenza resta possibile nel tempo."
+}
+
+set_password() {
+  b "2) Desktop remoto: utente e password per collegarti (non quelli del PC)"
+  local u p p2
+  read -rp "  Nome utente RDP: " u
+  [[ -n "$u" ]] || { ko "nome vuoto"; return 1; }
+  while true; do
+    read -rsp "  Password RDP (almeno 12 caratteri): " p; echo
+    read -rsp "  Ripeti la password: " p2; echo
+    [[ "$p" == "$p2" ]] || { ko "non coincidono, riprova"; continue; }
+    (( ${#p} >= 12 )) || { ko "troppo corta, riprova"; continue; }
+    break
+  done
+  # grdctl legge la password da stdin se non è sulla riga di comando: non finisce in ps né nella cronologia
+  printf '%s\n' "$p" | grdctl rdp set-credentials "$u" >/dev/null || { ko "grdctl set-credentials non riuscito"; return 1; }
+  unset p p2
+  grdctl rdp enable >/dev/null
+  grdctl rdp disable-view-only >/dev/null
+  systemctl --user enable --now gnome-remote-desktop.service >/dev/null 2>&1 || true
+  systemctl --user restart gnome-remote-desktop.service >/dev/null 2>&1 || true
+  ok "credenziali salvate nel portachiavi dell'utente $USER"
+}
+
+case "${1:-}" in
+  stato|status) status; exit 0 ;;
+  password) set_password && status; exit $? ;;
+  ""|consegna) ;;
+  -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "uso: famiglia-assistenza [stato|password]"; exit 2 ;;
+esac
+
+login_tailscale || exit 1
+echo
+set_password || exit 1
+echo
+status sudo
+echo
+b "Per collegarti: client RDP (es. Remmina o Desktop remoto di Windows) verso l'indirizzo Tailscale qui sopra, porta 3389."
+echo "  L'utente di famiglia deve avere la sessione aperta (se lo schermo è bloccato, vedrai la schermata di blocco)."

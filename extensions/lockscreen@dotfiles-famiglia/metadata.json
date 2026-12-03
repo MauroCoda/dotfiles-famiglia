@@ -1,0 +1,10 @@
+{
+  "uuid": "lockscreen@dotfiles-famiglia",
+  "name": "Schermata di blocco (Famiglia)",
+  "description": "Schermata di blocco stile macOS: sfondo proprio sfocato e scurito, orologio grande in alto, avatar e campo password a pillola, comparsa e sblocco in dissolvenza.",
+  "shell-version": ["50"],
+  "session-modes": ["user", "unlock-dialog"],
+  "settings-schema": "org.gnome.shell.extensions.lockscreen-famiglia",
+  "url": "",
+  "version": 1
+}

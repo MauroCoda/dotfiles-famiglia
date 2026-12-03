@@ -1,0 +1,377 @@
+/* Famiglia Tweaks: barra a isole, notch, batteria nella barra */
+
+/* Barra in alto a isole con notch (islands-panel) */
+#panel.macos-islands {
+  background-color: transparent;
+  box-shadow: none;
+  height: 34px !important;
+}
+#panel.macos-islands .panel-corner {
+  -panel-corner-background-color: transparent;
+  -panel-corner-radius: 0;
+}
+/* a sinistra l'indicatore delle scrivanie resta nudo: niente isola, niente hover */
+#panel.macos-islands #panelLeft {
+  background: none;
+  margin: 0;
+  padding: 0;
+}
+#panel.macos-islands #panelLeft .panel-button#panelActivities,
+#panel.macos-islands #panelLeft .panel-button#panelActivities:hover,
+#panel.macos-islands #panelLeft .panel-button#panelActivities:active,
+#panel.macos-islands #panelLeft .panel-button#panelActivities:focus,
+#panel.macos-islands #panelLeft .panel-button#panelActivities:checked,
+#panel.macos-islands #panelLeft .panel-button#panelActivities:overview {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* l'isola di destra: nero pece come la notch */
+#panel.macos-islands #panelRight {
+  background-color: rgba(0, 0, 0, 0.94);
+  border-radius: 13px;
+  margin: 4px 8px;
+  padding: 0 2px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+#panel.macos-islands #panelRight .panel-button {
+  border-radius: 11px;
+}
+/* la notch: l'orologio, attaccata al bordo superiore */
+#panel.macos-islands .panel-button.macos-notch.clock-display,
+#panel.macos-islands .panel-button.macos-notch.clock-display:hover,
+#panel.macos-islands .panel-button.macos-notch.clock-display:active,
+#panel.macos-islands .panel-button.macos-notch.clock-display:focus,
+#panel.macos-islands .panel-button.macos-notch.clock-display:checked,
+#panel.macos-islands .panel-button.macos-notch.clock-display:overview {
+  background-color: #000000 !important;
+  border-radius: 0 0 16px 16px;
+  padding: 0 22px !important;
+  margin: 0 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+#panel.macos-islands .panel-button.macos-notch.clock-display .clock,
+#panel.macos-islands .panel-button.macos-notch.clock-display:hover .clock,
+#panel.macos-islands .panel-button.macos-notch.clock-display:active .clock,
+#panel.macos-islands .panel-button.macos-notch.clock-display:focus .clock,
+#panel.macos-islands .panel-button.macos-notch.clock-display:checked .clock,
+#panel.macos-islands .panel-button.macos-notch.clock-display:overview .clock {
+  background-color: transparent !important;
+  color: #ffffff;
+  font-weight: 600;
+}
+/* il calendario esce dalla notch e il menu rapido dall'isola di destra:
+   senza freccia, angoli in alto dritti */
+.popup-menu-boxpointer.macos-notch-menu,
+.popup-menu-boxpointer.macos-island-menu {
+  -arrow-rise: 0px;
+  -arrow-border-radius: 16px;
+}
+
+/* widget che si apre sopra la notch al passaggio del mouse */
+.macos-notch-widget {
+  background: none;
+  color: #ffffff;
+}
+.macos-notch-shape {
+  background-color: #000000;
+  border-radius: 0 0 30px 30px;
+}
+.macos-notch-small {
+  font-weight: 600;
+}
+.macos-notch-big {
+  spacing: 18px;
+  padding: 10px 22px;
+}
+.macos-notch-cal {
+  spacing: 0;
+  min-width: 70px;
+}
+.macos-notch-weekday {
+  font-size: 0.85em;
+  color: #ff453a;
+  font-weight: 600;
+  text-align: center;
+}
+.macos-notch-day {
+  font-size: 2.3em;
+  font-weight: 700;
+  text-align: center;
+}
+.macos-notch-month {
+  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+}
+.macos-notch-sep {
+  width: 1px;
+  height: 56px;
+  background-color: rgba(255, 255, 255, 0.18);
+}
+.macos-notch-time {
+  font-size: 2.8em;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+}
+
+
+/* ---- notch: elementi compatti (musica, meteo) ---- */
+.macos-notch-ccover {
+  border-radius: 9999px;
+  margin-right: 8px;
+}
+.macos-notch-ccover-empty {
+  background-color: #3a3a3c;
+}
+.macos-notch-cwx {
+  spacing: 3px;
+  margin-right: 3px;
+}
+.macos-notch-cwx-icon {
+  icon-size: 14px;
+  color: #ffffff;
+}
+.macos-notch-cwx-temp {
+  font-weight: 600;
+  color: #ffffff;
+  font-feature-settings: "tnum";
+}
+.macos-notch-eq {
+  spacing: 2px;
+  margin-left: 8px;
+  height: 12px;
+}
+.macos-notch-eqbar {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background-color: #30d158;
+}
+/* con la musica la notch si stringe ai lati: resta piccola anche con tutto */
+#panel.macos-islands .panel-button.macos-notch.macos-notch-rich.clock-display,
+#panel.macos-islands .panel-button.macos-notch.macos-notch-rich.clock-display:hover,
+#panel.macos-islands .panel-button.macos-notch.macos-notch-rich.clock-display:active,
+#panel.macos-islands .panel-button.macos-notch.macos-notch-rich.clock-display:focus,
+#panel.macos-islands .panel-button.macos-notch.macos-notch-rich.clock-display:checked,
+#panel.macos-islands .panel-button.macos-notch.macos-notch-rich.clock-display:overview {
+  padding: 0 12px !important;
+}
+
+/* ---- notch: widget aperto ---- */
+.macos-notch-info {
+  spacing: 12px;
+}
+.macos-notch-wx {
+  spacing: 2px;
+  min-width: 78px;
+}
+.macos-notch-wx-row {
+  spacing: 6px;
+}
+.macos-notch-wx-icon {
+  icon-size: 26px;
+  color: #ffffff;
+}
+.macos-notch-wx-temp {
+  font-size: 1.9em;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+}
+.macos-notch-wx-range {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.macos-notch-wx-desc {
+  font-size: 0.8em;
+  color: rgba(255, 255, 255, 0.7);
+}
+.macos-notch-music {
+  spacing: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.macos-notch-mcover {
+  border-radius: 12px;
+}
+.macos-notch-mcover-empty {
+  background-color: #2c2c2e;
+}
+.macos-notch-mtext {
+  spacing: 1px;
+  max-width: 230px;
+}
+.macos-notch-mtitle {
+  font-weight: 700;
+}
+.macos-notch-martist {
+  font-size: 0.9em;
+  color: rgba(255, 255, 255, 0.7);
+}
+.macos-notch-mcontrols {
+  spacing: 6px;
+  padding-top: 4px;
+}
+.macos-notch-mbutton {
+  padding: 4px 8px;
+  border-radius: 9999px;
+  color: #ffffff;
+}
+.macos-notch-mbutton StIcon {
+  icon-size: 16px;
+}
+.macos-notch-mbutton:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.macos-notch-mbutton:active {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* ---- notch: volume e luminosità (notch-osd) ---- */
+.macos-notch-levels {
+  spacing: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.macos-notch-level {
+  spacing: 10px;
+}
+.macos-notch-level-icon {
+  icon-size: 16px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.macos-notch-level .slider {
+  height: 18px;
+  min-width: 200px;
+  color: #ffffff;
+  -barlevel-height: 6px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.18);
+  -barlevel-active-background-color: #30d158;
+  -barlevel-overdrive-color: #ff453a;
+  -barlevel-overdrive-separator-width: 0;
+  -barlevel-border-width: 0;
+  -slider-handle-radius: 7px;
+  -slider-handle-border-width: 0;
+}
+.macos-notch-osd {
+  spacing: 12px;
+  padding: 0 4px;
+}
+.macos-notch-osd-icon {
+  icon-size: 20px;
+  color: #ffffff;
+}
+.macos-notch-osd-track {
+  height: 6px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.18);
+}
+.macos-notch-osd-fill {
+  height: 6px;
+  border-radius: 3px;
+  background-color: #30d158;
+  box-shadow: 0 0 6px rgba(48, 209, 88, 0.6);
+}
+/* volume oltre il 100% (amplificato) */
+.macos-notch-osd-over .macos-notch-osd-fill {
+  background-color: #ff453a;
+  box-shadow: 0 0 6px rgba(255, 69, 58, 0.5);
+}
+
+/* ---- notch: avvisi (caricatore, batteria scarica) ---- */
+.macos-notch-alert {
+  spacing: 12px;
+  padding: 0 4px;
+}
+.macos-notch-alert-icon {
+  icon-size: 30px;
+}
+.macos-notch-alert-title {
+  font-weight: 700;
+  font-size: 1.05em;
+}
+.macos-notch-alert-sub {
+  font-size: 0.88em;
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 260px;
+}
+.macos-notch-alert-battery .macos-notch-alert-title {
+  color: #30d158;
+}
+.macos-notch-alert-battery .macos-notch-alert-icon {
+  color: #30d158;
+}
+
+/* ---- notch: bordo luminoso (batteria in carica) ---- */
+.macos-notch-glow {
+  background: none;
+}
+.macos-notch-ring {
+  border: 2px solid #30d158;
+  border-top-width: 0;
+  border-radius: 0 0 16px 16px;
+}
+.macos-notch-halo {
+  border: 4px solid rgba(48, 209, 88, 0.28);
+  border-top-width: 0;
+  border-radius: 0 0 20px 20px;
+}
+.macos-notch-snake {
+  border-radius: 9999px;
+  background-color: #6dff9a;
+  box-shadow: 0 0 8px 2px rgba(48, 209, 88, 0.85);
+}
+/* l'etichetta dell'ora ha 16 px di padding per lato dal tema: con meteo o
+   musica accanto basta un piccolo spazio, i lati restano simmetrici */
+#panel.macos-islands .panel-button.macos-notch.clock-display .clock {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+/* batteria scarica: stesso anello, rosso (fisso sotto la soglia, pulsante sotto quella critica) */
+.macos-notch-red .macos-notch-ring {
+  border-color: #ff453a;
+}
+.macos-notch-red .macos-notch-halo {
+  border-color: rgba(255, 69, 58, 0.32);
+}
+.macos-notch-alert-battery-low .macos-notch-alert-title,
+.macos-notch-alert-battery-low .macos-notch-alert-icon,
+.macos-notch-alert-battery-critical .macos-notch-alert-title,
+.macos-notch-alert-battery-critical .macos-notch-alert-icon {
+  color: #ff453a;
+}
+
+
+/* Batteria nella barra in alto (panelBattery.js): prima delle icone di stato,
+   font della notch (peso 600, cifre tabulari). Colori della card Batteria:
+   il riempimento dell'icona usa il color del contenitore. */
+.macos-panel-battery {
+  spacing: 5px;
+  margin-right: 8px;
+  color: #ffffff;
+}
+.macos-panel-battery-icon {
+  width: 25px;
+  height: 12px;
+}
+.macos-panel-battery-pct {
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+.macos-panel-battery.macos-panel-battery-ok,
+.macos-panel-battery.macos-panel-battery-charging {
+  color: #30d158;
+}
+.macos-panel-battery.macos-panel-battery-ok .macos-panel-battery-pct,
+.macos-panel-battery.macos-panel-battery-charging .macos-panel-battery-pct {
+  text-shadow: 0 0 6px rgba(48, 209, 88, 0.55);
+}
+.macos-panel-battery.macos-panel-battery-low,
+.macos-panel-battery.macos-panel-battery-critical {
+  color: #ff453a;
+}
+.macos-panel-battery.macos-panel-battery-low .macos-panel-battery-pct,
+.macos-panel-battery.macos-panel-battery-critical .macos-panel-battery-pct {
+  text-shadow: 0 0 6px rgba(255, 69, 58, 0.4);
+}
+

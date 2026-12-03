@@ -1,0 +1,7 @@
+{
+  "uuid": "preflight-helper@dotfiles-famiglia",
+  "name": "Preflight helper (Famiglia)",
+  "description": "Solo per scripts/preflight-shell.sh e tests/headless.sh: nella gnome-shell headless di prova abilita unsafe-mode, così lo script può simulare clic e tasti via org.gnome.Shell.Eval, e blocca l'avvio di app. Non va installata nella sessione vera.",
+  "shell-version": ["50"],
+  "version": 1
+}

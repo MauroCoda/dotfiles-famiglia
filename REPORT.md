@@ -1,0 +1,248 @@
+# REPORT — Ubuntu Famiglia (Ubuntu 26.04 LTS, GNOME 50)
+
+Sistema semplice in stile macOS per familiari anziani e utenti normali. Questo file descrive cosa fa
+ogni step, come è stato provato, cosa non è stato possibile provare e i passi manuali.
+Panoramica e opzioni: [README.md](README.md).
+
+Provato il 2026-12-03 in una VM Ubuntu 26.04 (GNOME 50, Wayland, Hyper-V), con l'utente di prova.
+
+## Principi
+
+- **Idempotente.** Ogni step controlla prima lo stato e cambia solo ciò che manca. Un secondo
+  `./setup.sh` completo non cambia nulla: provato, 16 secondi, nessuna modifica.
+- **Step separati.** `./setup.sh` li esegue tutti; `./setup.sh 04 05` solo quelli indicati. Uno step
+  fallito non ferma gli altri. In fondo ci sono il **RIEPILOGO** (OK/SKIP/FAIL per ogni voce) e il
+  blocco **DA FARE**.
+- **Opzioni controllate all'inizio** (`check_options`). Un valore sbagliato, come `THEME=blu` o
+  `TEXT_SCALE=9`, ferma tutto prima di toccare il sistema.
+- **Le estensioni non si attivano alla cieca.** Prima vengono caricate in una gnome-shell headless
+  isolata (`scripts/preflight-shell.sh`), con clic e tasti simulati. Se la shell di prova va in crash,
+  non si attiva nulla.
+- **Repo pubblica: niente di personale.** Nessun account, email, token, chiave, avatar o
+  configurazione privata. Le password (Tailscale, Desktop remoto) si inseriscono a mano alla
+  consegna, con `famiglia-assistenza`.
+
+## Cosa fa ogni step
+
+### 01-base — sistema, lingua, tastiera
+
+| Voce | Come |
+|---|---|
+| Aggiornamento | `apt full-upgrade`. Aspetta fino a 10 minuti il lock di apt: subito dopo l'installazione lo tiene unattended-upgrades |
+| Strumenti | curl, wget, gpg, unzip, dconf-cli, git, imagemagick (per lo sfondo del login) |
+| Lingua | `language-pack-it`, `language-pack-gnome-it`, `hunspell-it`, `hyphen-it`. Sistema: `update-locale LANG=it_CH.UTF-8 LANGUAGE=it_CH:it`. Utente: AccountsService `SetLanguage`. Formati: `org.gnome.system.locale region` |
+| Cartelle | Scrivania, Documenti, Scaricati, … (`xdg-user-dirs-update`). Le vecchie cartelle inglesi si tolgono **solo se vuote** |
+| Fuso orario | `Europe/Zurich`, orologio a 24 ore |
+| Tastiera | `KEYBOARD=ch` (Svizzera tedesca, default) o `ch-fr` (Svizzera francese). Vale per la sessione (gsettings), il login e la console (`localectl`) |
+
+### 02-apps — applicazioni
+
+| App | Fonte |
+|---|---|
+| Google Chrome | .deb ufficiale di Google; aggiunge il suo repo apt e si aggiorna da solo. **Browser predefinito** (`DEFAULT_BROWSER=chrome`, oppure `firefox`) |
+| Firefox | snap ufficiale di Mozilla (quello di Ubuntu) |
+| OnlyOffice | snap ufficiale. È **predefinito** per i documenti Word, Excel, PowerPoint e OpenDocument |
+| Flatpak + Flathub | per installare altre app in futuro; si aggiornano da sole (step 06) |
+
+### 03-webapps — WhatsApp, Facebook, Instagram, YouTube, OneDrive
+
+Ogni app ha un `~/.local/share/applications/famiglia-<id>.desktop` e un'icona propria in
+`~/.local/share/icons/hicolor/scalable/apps/`. Si apre con `google-chrome --app=URL`: è una finestra
+**senza barre del browser** che usa il profilo normale di Chrome, quindi un accesso fatto in Chrome
+vale anche nell'app.
+
+Il dettaglio che fa funzionare il dock è `StartupWMClass`. Chrome su Wayland dà alla finestra l'id
+`chrome-<host>_<percorso>-Default`, per esempio `chrome-web.whatsapp.com__-Default`. Se il valore non
+coincide, la finestra si apre con l'icona di Chrome e nel dock compare un doppione.
+
+Le icone sono squircle sfumati in stile macOS, fatti qui, con il simbolo bianco di
+[Simple Icons](https://simpleicons.org) (CC0).
+
+### 04-look — aspetto
+
+| Voce | Valore |
+|---|---|
+| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. `THEME=light` (default) o `dark`. Accento **blu** |
+| Font | Inter 11 (`fonts-inter` di Ubuntu) |
+| Leggibilità | testo ×1.25 (`TEXT_SCALE`), puntatore 48 px (`CURSOR_SIZE`), icone grandi in File e sulla scrivania, doppio clic a 600 ms |
+| Semplicità | niente angolo attivo, una sola scrivania fissa, si parte dal desktop e non dalla panoramica. Menu rapido: quello di GNOME, senza aggiunte. App da esperto installate come dipendenze (ImageMagick) nascoste dalla griglia |
+| Dock | Dash2Dock Animated in basso, ingrandimento al passaggio del mouse, sfondo bianco velato col tema chiaro. Ubuntu Dock è disattivato |
+| Ordine del dock | Chrome, Firefox, WhatsApp, Facebook, Instagram, YouTube, OneDrive, OnlyOffice, File, Impostazioni |
+| Notch | estensione della repo **Famiglia Tweaks**: isola nera al centro della barra con meteo, data e ora. Al passaggio del mouse si allarga (giorno, ora grande, meteo di **Lugano** con minima, massima e descrizione). Clic = calendario |
+| Animazioni | morbide e sobrie: finestre 250 ms, menu 200 ms (`WINDOW_ANIMATION_MS`, `MENU_ANIMATION_MS`) |
+| Sfondo | `lago.jpg` col tema chiaro, `notte.jpg` con quello scuro; gli altri sono in Impostazioni ▸ Aspetto |
+| Blocco | estensione della repo: sfondo sfocato, orologio grande, campo password a pillola. Schermo spento e blocco dopo 15 minuti |
+
+Estensioni attive (6): User Themes, Dash2Dock Animated, Blur my Shell, Just Perfection,
+`famiglia@dotfiles-famiglia`, `lockscreen@dotfiles-famiglia`. Quelle di extensions.gnome.org sono
+nella versione per GNOME 50.
+
+### 05-login — schermata di login (GDM)
+
+Usa la configurazione dconf di GDM, senza toccare né il tema di sistema né PAM:
+`/etc/gdm3/famiglia-login.dconf`, collegato in `/usr/share/gdm/dconf/95-famiglia-login`.
+
+- Imposta lo sfondo sfocato, Inter, il tema chiaro, testo ×1.25, puntatore 48 px e le 24 ore, e
+  toglie il logo.
+- Prima di applicarla compila la configurazione e la rilegge insieme ai file di sistema; se non
+  compila, non si applica. Il backup va in `/var/backups/famiglia-gdm`.
+- **Ripristino**, anche da una console di testo (Ctrl+Alt+F3): `scripts/restore-gdm.sh`.
+
+### 06-updates — aggiornamenti silenziosi
+
+| Cosa | Come |
+|---|---|
+| apt | unattended-upgrades **ogni giorno**: sicurezza, aggiornamenti di Ubuntu, Google Chrome, Tailscale. Toglie i kernel vecchi. **Nessun riavvio automatico** |
+| snap | li aggiorna snapd da solo, 4 volte al giorno. Lo step toglie un eventuale `refresh.hold` |
+| flatpak | timer di sistema giornaliero `famiglia-flatpak-update.timer` |
+| Nessuna richiesta | update-notifier spento, niente avvisi di Ubuntu Pro, niente inviti a passare alla nuova versione (`Prompt=never`), niente finestre di segnalazione crash (apport) |
+
+Verifica: `apt-config dump` e `unattended-upgrade --dry-run` confermano le origini.
+
+### 07-remote — assistenza remota
+
+| Cosa | Come |
+|---|---|
+| Tailscale | repo apt ufficiale (1.106.3). **Nessun login e nessuna chiave nella repo** |
+| Desktop remoto | GNOME Remote Desktop (RDP, porta 3389): condivisione dello schermo con controllo di mouse e tastiera. Certificato TLS creato sul PC. **Nessuna password impostata dallo script** |
+| Firewall | ufw: tutto chiuso in entrata, aperto in uscita. RDP permesso **solo dall'interfaccia Tailscale** (`tailscale0`). `RDP_ALLOW_LAN=yes` lo apre anche alla rete locale |
+| `famiglia-assistenza` | in `/usr/local/bin`: login a Tailscale come operatore utente, password del Desktop remoto, stato |
+
+## Prove fatte in questa VM
+
+1. **`./setup.sh` completo**, step per step. Tutti OK dopo le correzioni sotto. Secondo giro: nessuna
+   modifica.
+2. **Preflight headless delle estensioni**: 6 estensioni attive nella shell di prova, viva dopo 17
+   interazioni simulate. Superato, poi attivate.
+3. **Screenshot in gnome-shell headless** (`tests/headless.sh`):
+   - desktop, dock con ingrandimento, notch chiusa e aperta, calendario, menu rapido, griglia app;
+   - schermata di blocco, catturata dall'interno della shell perché con lo schermo bloccato la shell
+     non accetta comandi da fuori.
+4. **App web**: aperte con Chrome in una shell headless con le finestre vere.
+   - id delle finestre: `chrome-web.whatsapp.com__-Default`, `chrome-www.facebook.com__-Default`,
+     `chrome-onedrive.live.com__-Default`;
+   - GNOME collega tutti e 5 gli id all'app giusta (`Shell.AppSystem.lookup_startup_wmclass`);
+   - la finestra non ha barre del browser.
+5. **Password del Desktop remoto da stdin**, come la passa `famiglia-assistenza`: provato con
+   `grdctl --headless` (configurazione separata, poi cancellata). Le credenziali RDP della sessione
+   della VM non sono state toccate.
+6. **Firewall**:
+   - acceso con `RDP_ALLOW_LAN=yes`, perché la VM era usata via RDP dalla rete locale;
+   - la connessione RDP già aperta è rimasta attiva;
+   - regole su `tailscale0` presenti per IPv4 e IPv6.
+7. **autoinstall**: `autoinstall/check.sh` superato.
+   - YAML valido, con `autoinstall:` come chiave in cima;
+   - solo `identity` e `storage` interattivi; nessuna password, nessun login GitHub; clone https
+     della repo pubblica;
+   - `firstboot.sh` incorporato identico; late-commands eseguiti per prova su una cartella finta.
+
+## Problemi trovati e corretti durante le prove
+
+| Problema | Causa | Correzione |
+|---|---|---|
+| Step "Lingua" falliva | `localectl set-locale` rifiuta `LANGUAGE=it_CH:it` ("Locale … is not valid") | `update-locale`, che scrive lo stesso `/etc/default/locale` |
+| Lingua dell'utente reimpostata a ogni giro | AccountsService la rilegge come `it`, non `it_CH.UTF-8` | il confronto accetta anche la forma breve |
+| App web con l'icona di Chrome nel dock | `StartupWMClass` aveva un `_` invece di `__` | formula corretta e verificata con le finestre vere |
+| Menu e calendario grigio scuro col tema chiaro | la sfocatura dei menu di Blur my Shell copriva il tema; "Nessuna notifica" era grigio su grigio | sfocatura dei menu spenta; accento blu invece dell'arancione |
+| Blocco degli aggiornamenti snap mai visto | `snap get system` senza sudo dà "access denied" | lettura con sudo |
+| Firewall e colore del dock riscritti a ogni giro | ufw risponde in italiano dopo il cambio di lingua; dconf rilegge `0.45` come `0.45000000000000001` | `LANGUAGE=C LC_ALL=C` per ufw; confronto numerico per le tuple |
+
+## Cosa non è stato provato
+
+- **La sessione reale dopo logout/login.** La VM era usata via RDP, quindi lingua, tema ed
+  estensioni sono stati visti solo nella shell headless. Dopo il riavvio i menu saranno in italiano:
+  nella prova erano in inglese perché la sessione era partita prima del cambio di lingua.
+- **La schermata di login vera.** La configurazione GDM è validata (compilata e riletta), ma non vista.
+- **Login a Tailscale** e un collegamento RDP attraverso Tailscale: servono un account e un secondo
+  dispositivo. Va fatto alla consegna.
+- **Un'installazione reale con la chiavetta.** Il comportamento dell'installer è ricavato da quello
+  del sistema personale, già usato con lo stesso schema (identity + storage interattivi).
+
+## Installazione automatica (chiavetta)
+
+| File | Cosa fa |
+|---|---|
+| `autoinstall/autoinstall.yaml` | risposte per l'installer di Ubuntu Desktop. **È l'unico file da copiare sulla chiavetta** |
+| `autoinstall/firstboot.sh` | primo avvio: git e curl, clone della repo pubblica, `./setup.sh`. Incorporato nello yaml |
+| `autoinstall/check.sh` | verifica dello yaml; `--sync` ricopia `firstboot.sh` dentro lo yaml |
+
+**Dopo ogni modifica a `firstboot.sh`** lancia `autoinstall/check.sh --sync`: sulla chiavetta c'è
+solo lo yaml.
+
+### Cosa decide il file e cosa chiede l'installer
+
+| Voce | Valore |
+|---|---|
+| Lingua e formati | `it_CH.UTF-8` |
+| Fuso orario | `Europe/Zurich` |
+| Tastiera | `ch`, Svizzera tedesca. Per la francese: `variant: fr` nello yaml e `KEYBOARD=ch-fr` in `setup.sh` |
+| Aggiornamenti, driver | tutti gli aggiornamenti; driver aggiuntivi (NVIDIA, Wi-Fi) |
+| **Chiesti** | **nome, nome del PC, nome utente, password** (identity) e **disco** (storage) |
+
+Quando `storage` è interattivo, l'installer ignora qualsiasi configurazione del disco nel file.
+
+1. La pagina dei dischi propone "Cancella il disco e installa Ubuntu".
+2. Con più dischi interni chiede quale usare. È preselezionato il primo dell'elenco: controlla nome e
+   dimensione.
+3. Prima di scrivere c'è sempre il riepilogo con il pulsante **Installa**: è la conferma.
+
+**Rete**: con il cavo va da sé. Con il Wi-Fi, collegati dal menu in alto a destra della sessione live
+**prima di Installa**.
+
+### Primo avvio
+
+L'installer scrive `/usr/local/bin/famiglia-firstboot` e `/etc/xdg/autostart/famiglia-firstboot.desktop`.
+Al primo login dell'utente si apre un terminale che fa questi passi:
+
+1. Aspetta la rete. Dopo circa un minuto chiede di collegare il Wi-Fi e premere Invio.
+2. Chiede **una volta** la password (sudo).
+3. Installa git e curl e clona `https://github.com/MauroCoda/dotfiles-famiglia.git` in
+   `~/dotfiles-famiglia`. Non serve **nessun login**: la repo è pubblica.
+4. Lancia `./setup.sh` (tutti gli step).
+5. Se tutto va bene, spegne l'avvio automatico e dice di **riavviare**. Se qualcosa va storto,
+   l'avvio automatico resta attivo e riparte al login successivo. Si può anche rilanciare subito a
+   mano con `famiglia-firstboot`.
+
+### Preparare la chiavetta (da Windows)
+
+1. Scarica la ISO **Ubuntu 26.04 Desktop** (amd64) da ubuntu.com.
+2. **Rufus**: Device = la chiavetta, che verrà cancellata; Boot selection = la ISO; GPT, UEFI, FAT32.
+   Premi START.
+3. Alla domanda "ISOHybrid image detected" scegli **"Write in ISO Image mode (Recommended)"**, non DD.
+4. Copia `autoinstall.yaml` **nella radice** della chiavetta, accanto a `boot`, `casper` ed `EFI`.
+   Controlla che Windows non l'abbia rinominato `autoinstall.yaml.txt`.
+5. **Non usare Ventoy**: il file non verrebbe trovato.
+6. Avvia il PC dalla chiavetta (F12, F2 o Esc, secondo il modello) e scegli "Try or Install Ubuntu".
+
+Se compare la pagina "Come vuoi installare Ubuntu?", il file non è stato letto. In quel caso:
+
+1. Scegli **"Automatizzata con file autoinstall"**.
+2. Seleziona il file dalla chiavetta (`/cdrom/autoinstall.yaml`).
+
+Non scegliere "Installazione interattiva": ignorerebbe il file.
+
+## Passi manuali alla consegna
+
+1. **Riavvia** dopo il primo `setup.sh`: lingua, tema ed estensioni partono dal login successivo.
+2. Nella sessione dell'utente di famiglia, apri un terminale e lancia **`famiglia-assistenza`**:
+   - `sudo tailscale up` mostra un link per il login a Tailscale: aprilo e accedi con l'account che
+     userai per l'assistenza;
+   - chiede utente e password per il Desktop remoto (almeno 12 caratteri, diversi da quelli del PC);
+   - per controllare tutto dopo: `famiglia-assistenza stato`.
+3. Dal tuo PC, con Tailscale attivo, collegati con un client RDP all'indirizzo Tailscale del PC,
+   porta 3389:
+   - client: Remmina, Connessione Desktop remoto di Windows o Windows App;
+   - il primo collegamento mostra l'impronta del certificato: confrontala con quella di
+     `famiglia-assistenza stato`.
+4. Apri una volta ciascuna app web per accedere:
+   - WhatsApp: con il QR dal telefono;
+   - Facebook, Instagram, OneDrive: con le credenziali dell'utente;
+   - in Chrome, conviene accedere prima al profilo Google se si vuole la sincronizzazione.
+5. **Sessione remota a schermo bloccato.** Con il Desktop remoto per utente, ci si collega alla
+   sessione già aperta. Se il PC è sulla schermata di login, prima serve che qualcuno entri.
+
+## Pulizia fatta dopo le prove nella VM
+
+- La regola sudo temporanea `/etc/sudoers.d/90-prova-famiglia` è stata **rimossa**.
+- Nella VM il firewall è acceso con `RDP_ALLOW_LAN=yes`, perché la VM è usata via RDP dalla rete
+  locale. Su un PC di famiglia il default è `no`: il Desktop remoto passa solo da Tailscale.

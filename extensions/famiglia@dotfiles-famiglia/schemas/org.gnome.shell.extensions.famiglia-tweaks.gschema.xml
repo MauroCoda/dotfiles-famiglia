@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="famiglia-tweaks">
+  <schema id="org.gnome.shell.extensions.famiglia-tweaks" path="/org/gnome/shell/extensions/famiglia-tweaks/">
+    <key name="menu-animation" type="b">
+      <default>true</default>
+      <summary>Apertura/chiusura dei menu del pannello con zoom + dissolvenza dal punto del clic</summary>
+    </key>
+    <key name="menu-animation-time" type="i">
+      <default>250</default>
+      <range min="50" max="1000"/>
+      <summary>Durata (ms) dell'animazione di apertura dei menu; la chiusura dura il 75%</summary>
+    </key>
+    <key name="window-animation" type="b">
+      <default>false</default>
+      <summary>Sostituisce durata e curva dell'animazione nativa di ingrandimento/ripristino/schermo intero</summary>
+    </key>
+    <key name="window-animation-time" type="i">
+      <default>300</default>
+      <range min="50" max="2000"/>
+      <summary>Durata (ms) dell'animazione di ingrandimento/ripristino/schermo intero</summary>
+    </key>
+    <key name="islands-panel" type="b">
+      <default>true</default>
+      <summary>Barra in alto trasparente a isole, orologio come notch (Dynamic Island) con calendario che esce dalla notch</summary>
+    </key>
+    <key name="shell-animations" type="b">
+      <default>true</default>
+      <summary>Animazioni di sistema (cambio scrivania, panoramica, griglia app, banner, Alt+Tab, tiling) con curve e durate uniformi stile macOS</summary>
+    </key>
+    <key name="notch-music" type="b">
+      <default>true</default>
+      <summary>Notch: musica in riproduzione (MPRIS): copertina e barrette nella notch, comandi nel widget aperto</summary>
+    </key>
+    <key name="notch-weather" type="b">
+      <default>true</default>
+      <summary>Notch: meteo (Open-Meteo) accanto all'ora, minima/massima nel widget aperto</summary>
+    </key>
+    <key name="weather-location" type="s">
+      <default>'Lugano'</default>
+      <summary>Città del meteo della notch</summary>
+    </key>
+    <key name="notch-battery" type="b">
+      <default>true</default>
+      <summary>Notch: bordo luminoso con il caricatore collegato (solo se c'è una batteria)</summary>
+    </key>
+    <key name="battery-full-threshold" type="i">
+      <default>80</default>
+      <range min="10" max="100"/>
+      <summary>Percentuale oltre la quale il bordo resta verde fisso invece del serpente</summary>
+    </key>
+    <key name="battery-low-threshold" type="i">
+      <default>20</default>
+      <range min="1" max="99"/>
+      <summary>Batteria scarica (caricatore scollegato): da questa percentuale in giù bordo rosso fisso, un avviso per scarica</summary>
+    </key>
+    <key name="battery-critical-threshold" type="i">
+      <default>10</default>
+      <range min="1" max="99"/>
+      <summary>Batteria critica: da questa percentuale in giù il bordo rosso pulsa, un avviso per scarica</summary>
+    </key>
+    <key name="notch-osd" type="b">
+      <default>false</default>
+      <summary>Volume e luminosità nella notch: al posto dell'OSD di GNOME, slider nel widget aperto, rotellina sopra la notch per il volume</summary>
+    </key>
+    <key name="dock-minimize-target" type="b">
+      <default>false</default>
+      <summary>Riduzione a icona verso l'icona dell'app in Dash2Dock (geometria dell'icona sulla finestra)</summary>
+    </key>
+    <key name="panel-battery" type="b">
+      <default>false</default>
+      <summary>Batteria sempre visibile nella barra in alto (icona col livello e percentuale, colori della notch), prima delle icone di stato</summary>
+    </key>
+  </schema>
+</schemalist>

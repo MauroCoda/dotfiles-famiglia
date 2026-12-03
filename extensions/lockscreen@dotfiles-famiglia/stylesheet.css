@@ -1,0 +1,71 @@
+/* Schermata di blocco (Famiglia). A schermo bloccato le estensioni utente sono spente
+   (anche User Themes): queste regole valgono sopra il tema predefinito di
+   Ubuntu. Font: quello di sistema (Inter), pesi come la notch. */
+
+/* orologio in alto al centro: data piccola sopra, ora grande */
+.unlock-dialog .unlock-dialog-clock.dotfiles-lock-clock {
+  padding-top: 56px;
+  padding-bottom: 0;
+  spacing: 0;
+  color: #ffffff;
+}
+.unlock-dialog .dotfiles-lock-clock .unlock-dialog-clock-date {
+  font-size: 17pt;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  padding: 0;
+}
+.unlock-dialog .dotfiles-lock-clock .unlock-dialog-clock-time {
+  font-size: 88pt;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+  padding-top: 0;
+}
+.unlock-dialog .dotfiles-lock-clock .unlock-dialog-clock-hint {
+  font-size: 11pt;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  padding-top: 24px;
+}
+
+/* avatar rotondo più grande, nome sotto */
+.unlock-dialog .user-widget.vertical .user-icon {
+  icon-size: 112px;
+  border-radius: 9999px;
+}
+.unlock-dialog .user-widget.vertical .user-widget-label {
+  font-size: 15pt;
+  font-weight: 600;
+  color: #ffffff;
+  padding-top: 14px;
+}
+
+/* campo password a pillola scura */
+.unlock-dialog .login-dialog-prompt-layout {
+  width: 17em;
+  spacing: 10px;
+}
+.unlock-dialog StEntry.login-dialog-prompt-entry,
+.unlock-dialog .login-dialog-prompt-entry {
+  border-radius: 9999px;
+  background-color: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  padding: 0 16px;
+  height: 2.3em;
+  box-shadow: none;
+}
+.unlock-dialog StEntry.login-dialog-prompt-entry:focus,
+.unlock-dialog .login-dialog-prompt-entry:focus {
+  background-color: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
+  color: rgba(255, 255, 255, 0.6);
+}
+.unlock-dialog .cancel-button,
+.unlock-dialog .switch-user-button {
+  background-color: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
