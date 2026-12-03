@@ -13,7 +13,7 @@ require_user
 THEME="${THEME:-light}"
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
-DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-0.5}"
+DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-0.38}"
 NOTCH="${NOTCH:-yes}"
 WEATHER_LOCATION="${WEATHER_LOCATION:-Lugano}"
 WINDOW_ANIMATION_MS="${WINDOW_ANIMATION_MS:-250}"
@@ -298,7 +298,7 @@ icon-border-radius 3.0
 icon-shadow true
 animate-icons true
 animation-type 0
-animation-magnify 0.35
+animation-magnify 0.27
 animation-spread 0.7
 animation-rise 0.2
 animation-bounce-height 0.5

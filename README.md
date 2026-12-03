@@ -49,7 +49,7 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `THEME` | `light` | `light` · `dark` |
 | `TEXT_SCALE` | `1.25` | da `0.5` a `3` (1.0 = normale) |
 | `CURSOR_SIZE` | `48` | px (24 = normale) |
-| `DOCK_ICON_SIZE` | `0.5` | da `0.0` (automatico) a `1.0` |
+| `DOCK_ICON_SIZE` | `0.38` (56 px) | da `0.0` (automatico) a `1.0`; `0.5` = 72 px |
 | `WALLPAPER`, `LOCK_WALLPAPER` | secondo il tema | `lago.jpg` `alba.jpg` `prato.jpg` `notte.jpg` |
 | `NOTCH`, `WEATHER_LOCATION` | `yes`, `Lugano` | |
 | `DEFAULT_BROWSER` | `chrome` | `chrome` · `firefox` |

@@ -66,7 +66,7 @@ Le icone sono squircle sfumati in stile macOS, fatti qui, con il simbolo bianco 
 | Font | Inter 11 (`fonts-inter` di Ubuntu) |
 | Leggibilità | testo ×1.25 (`TEXT_SCALE`), puntatore 48 px (`CURSOR_SIZE`), icone grandi in File e sulla scrivania, doppio clic a 600 ms |
 | Semplicità | niente angolo attivo, una sola scrivania fissa, si parte dal desktop e non dalla panoramica. Menu rapido: quello di GNOME, senza aggiunte. App da esperto installate come dipendenze (ImageMagick) nascoste dalla griglia |
-| Dock | Dash2Dock Animated in basso, ingrandimento al passaggio del mouse, sfondo bianco velato col tema chiaro. Ubuntu Dock è disattivato |
+| Dock | Dash2Dock Animated in basso, sfondo bianco velato col tema chiaro. Icone a 56 px (`DOCK_ICON_SIZE=0.38`), ingrandimento al passaggio del mouse `animation-magnify 0.27`. Ubuntu Dock è disattivato |
 | Ordine del dock | Chrome, Firefox, WhatsApp, Facebook, Instagram, YouTube, OneDrive, OnlyOffice, File, Impostazioni |
 | Notch | estensione della repo **Famiglia Tweaks**: isola nera al centro della barra con meteo, data e ora. Al passaggio del mouse si allarga (giorno, ora grande, meteo di **Lugano** con minima, massima e descrizione). Clic = calendario |
 | Animazioni | morbide e sobrie: finestre 250 ms, menu 200 ms (`WINDOW_ANIMATION_MS`, `MENU_ANIMATION_MS`) |
@@ -146,6 +146,24 @@ Verifica: `apt-config dump` e `unattended-upgrade --dry-run` confermano le origi
 | Menu e calendario grigio scuro col tema chiaro | la sfocatura dei menu di Blur my Shell copriva il tema; "Nessuna notifica" era grigio su grigio | sfocatura dei menu spenta; accento blu invece dell'arancione |
 | Blocco degli aggiornamenti snap mai visto | `snap get system` senza sudo dà "access denied" | lettura con sudo |
 | Firewall e colore del dock riscritti a ogni giro | ufw risponde in italiano dopo il cambio di lingua; dconf rilegge `0.45` come `0.45000000000000001` | `LANGUAGE=C LC_ALL=C` per ufw; confronto numerico per le tuple |
+
+## Modifica del 2026-12-03: dock più piccolo
+
+Il dock era troppo grande. Icone e ingrandimento ridotti entrambi di circa il 22%:
+
+| | Prima | Ora |
+|---|---|---|
+| `icon-size` (Dash2Dock) | `0.5` = icone da 72 px | `0.38` = icone da 56 px |
+| `animation-magnify` | `0.35` | `0.27` |
+| Sullo schermo, 1920×1080 (icona / icona sotto il mouse) | circa 100 / 160 px | circa 78 / 115 px |
+
+Dash2Dock sceglie la dimensione da una tabella a passi di 4 px: `0.38` cade sul passo da 56 px.
+Modificati: default di `DOCK_ICON_SIZE` in `setup.sh`, `scripts/04-look.sh` e `scripts/lib.sh`, il
+valore di `animation-magnify` nello step "Dock" di `04-look.sh` e la tabella delle opzioni nel README.
+
+Applicato subito alla sessione attiva con la funzione `configure_dock` dello step, che scrive solo
+dconf dell'utente e non serve sudo. Un secondo giro non cambia nulla. Controllo con uno screenshot
+headless.
 
 ## Cosa non è stato provato
 
