@@ -62,7 +62,7 @@ Le icone sono squircle sfumati in stile macOS, fatti qui, con il simbolo bianco 
 
 | Voce | Valore |
 |---|---|
-| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. `THEME=light` (default) o `dark`. Accento **blu**. "Stile scuro" (menu rapido o Impostazioni) rende scuri anche calendario, notifiche e menu rapido, subito |
+| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. `THEME=light` (default) o `dark`. Accento **blu**. "Stile scuro" (menu rapido o Impostazioni) rende scuri anche calendario, notifiche, menu rapido, app GTK3 e fondo del dock, subito |
 | Font | Inter 11 (`fonts-inter` di Ubuntu) |
 | Leggibilità | testo ×1.25 (`TEXT_SCALE`), puntatore 48 px (`CURSOR_SIZE`), icone grandi in File e sulla scrivania, doppio clic a 600 ms |
 | Semplicità | niente angolo attivo, una sola scrivania fissa, si parte dal desktop e non dalla panoramica. Menu rapido: quello di GNOME, senza aggiunte. App da esperto installate come dipendenze (ImageMagick) nascoste dalla griglia |
@@ -205,11 +205,46 @@ Eval è bloccato. Quindi:
 - il servizio non è nella repo, non si riavvia e finisce all'uscita dalla sessione. Fermarlo a mano:
   `systemctl --user stop famiglia-tema-temporaneo`.
 
-**Limiti.**
+Limiti di questa prima versione, risolti nella modifica successiva: il fondo del dock e le app GTK3
+restavano chiari.
 
-- Il fondo del dock resta bianco velato (`background-color` impostato per il tema chiaro).
-- Le app GTK3 col tema `WhiteSur-Light` restano chiare. Le app libadwaita (File, Impostazioni)
-  seguono già lo stile scuro da sole.
+## Modifica del 2026-12-03: anche dock e app GTK3 seguono lo stile scuro
+
+La stessa funzione `theme-follow` ora cambia **tre** cose a ogni cambio di `color-scheme`, subito al
+clic:
+
+| Cosa | Chiaro (default) | Scuro | Chiavi di Famiglia Tweaks |
+|---|---|---|---|
+| Tema della shell (calendario, notifiche, menu rapido) | `WhiteSur-Light` | `WhiteSur-Dark` | `shell-theme-light/-dark` |
+| Tema GTK3 (`org.gnome.desktop.interface gtk-theme`) | `WhiteSur-Light` | `WhiteSur-Dark` | `gtk-theme-light/-dark` |
+| Fondo del dock (Dash2Dock `background-color`, RGBA) | `(1.0, 1.0, 1.0, 0.45)` bianco velato | `(0.11, 0.11, 0.13, 0.55)` grafite velato | `dock-background-light/-dark` |
+
+- `themeFollow.js` è riscritto in forma generica: un elenco di bersagli, ciascuno con la sua
+  impostazione, la chiave chiara, quella scura e un controllo.
+- Un tema non installato non viene applicato. Il colore del dock è scritto come testo GVariant e
+  letto con `GLib.Variant.parse`. Una chiave vuota lascia stare quel bersaglio.
+- Schema versione 3.
+- In `scripts/04-look.sh` i colori del dock sono le costanti `DOCK_BG_LIGHT` e `DOCK_BG_DARK`, usate
+  sia dallo step "Dock" (fondo secondo `THEME`) sia da "Famiglia Tweaks".
+- Con `THEME=dark` il dock non torna più al grigio di Dash2Dock ma usa lo stesso grafite.
+- Le app libadwaita (File, Impostazioni) seguivano già lo stile scuro da sole; le icone non cambiano.
+
+**Prove nella shell isolata**, sequenza chiaro → scuro → chiaro:
+
+- c'era una finestra **GTK3 vera** aperta, uno script Python con Gtk 3.0: etichetta, campo di
+  testo, casella e pulsanti, collegata al D-Bus e al dconf della prova;
+- `gtk-theme` vale `WhiteSur-Light`, poi `WhiteSur-Dark`, poi `WhiteSur-Light`;
+- la finestra GTK3 si ricolora **senza essere riaperta**, e così il menu rapido aperto;
+- il dock passa da bianco velato a grafite velato, e Dash2Dock schiarisce da solo i puntini della
+  griglia app;
+- nessun errore di Famiglia Tweaks.
+
+**Sessione attiva.** Estensione e chiavi installate: partono dal prossimo accesso. Un secondo giro
+non cambia nulla. Il servizio temporaneo `famiglia-tema-temporaneo` è stato aggiornato per fare
+anche tema GTK3 e dock. Provato dal vivo chiaro → scuro: i tre valori cambiano entro un secondo.
+
+**Notato, non toccato.** Nella sessione attiva Facebook non è più nei preferiti del dock (tolto dalla
+sessione, non dagli script). Al prossimo `./setup.sh 04` lo step "Dock: preferiti" lo rimette.
 
 ## Cosa non è stato provato
 

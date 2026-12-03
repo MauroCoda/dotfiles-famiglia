@@ -1,12 +1,14 @@
-// Tema della shell che segue "Stile scuro" (org.gnome.desktop.interface color-scheme).
+// Aspetto che segue "Stile scuro" (org.gnome.desktop.interface color-scheme).
 //
-// I menu della shell (calendario e notifiche, menu rapido) prendono i colori dal
-// tema caricato da User Themes, che è uno solo: WhiteSur-Light resta chiaro
-// anche quando l'utente sceglie lo stile scuro dal menu rapido. Qui, a ogni
-// cambio di color-scheme, si scrive in User Themes il nome della variante giusta
-// (shell-theme-light / shell-theme-dark): User Themes ricarica il foglio di stile
-// subito, senza uscire dalla sessione.
-// Se il tema scelto non è installato non si cambia nulla (meglio chiaro che rotto).
+// Lo stile scuro di GNOME cambia da solo le app libadwaita (File, Impostazioni),
+// ma non tre cose che in Ubuntu Famiglia hanno un valore fisso:
+//   - tema della shell (User Themes): colori di calendario, notifiche, menu rapido;
+//   - tema GTK3 (org.gnome.desktop.interface gtk-theme): app più vecchie;
+//   - fondo del dock (Dash2Dock Animated, background-color).
+// A ogni cambio di color-scheme qui si scrive il valore chiaro o scuro di
+// ciascuna, preso dallo schema di Famiglia Tweaks (*-light / *-dark; vuoto = non
+// toccare). Shell, app GTK3 e dock si aggiornano subito, senza uscire dalla sessione.
+// Un tema che non è installato non viene impostato (meglio chiaro che rotto).
 
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
@@ -14,18 +16,41 @@ import Gio from 'gi://Gio';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const USER_THEME_UUID = 'user-theme@gnome-shell-extensions.gcampax.github.com';
-const USER_THEME_SCHEMA = 'org.gnome.shell.extensions.user-theme';
+const DASH2DOCK_UUID = 'dash2dock-lite@icedman.github.com';
 
-// stesse cartelle in cui cerca User Themes
-function shellThemeExists(name) {
+// stesse cartelle in cui cercano User Themes e GTK
+function themeExists(name, file) {
     const dirs = [
         GLib.build_filenamev([GLib.get_home_dir(), '.themes']),
         GLib.build_filenamev([GLib.get_user_data_dir(), 'themes']),
         ...GLib.get_system_data_dirs().map(d => GLib.build_filenamev([d, 'themes'])),
     ];
-    return dirs.some(d => GLib.file_test(
-        GLib.build_filenamev([d, name, 'gnome-shell', 'gnome-shell.css']), GLib.FileTest.EXISTS));
+    return dirs.some(d => GLib.file_test(GLib.build_filenamev([d, name, ...file]), GLib.FileTest.EXISTS));
 }
+
+// Cosa cambia con lo stile. settings: funzione che restituisce il Gio.Settings
+// (null se l'estensione non c'è); key: chiave da scrivere; light/dark: chiavi di
+// Famiglia Tweaks col valore; type: tipo GVariant della chiave; valid: controllo.
+const TARGETS = [
+    {
+        name: 'tema della shell',
+        settings: self => self._extSettings(USER_THEME_UUID, 'org.gnome.shell.extensions.user-theme'),
+        key: 'name', light: 'shell-theme-light', dark: 'shell-theme-dark', type: 's',
+        valid: v => themeExists(v.unpack(), ['gnome-shell', 'gnome-shell.css']),
+    },
+    {
+        name: 'tema GTK3',
+        settings: self => self._iface,
+        key: 'gtk-theme', light: 'gtk-theme-light', dark: 'gtk-theme-dark', type: 's',
+        valid: v => themeExists(v.unpack(), ['gtk-3.0', 'gtk.css']),
+    },
+    {
+        name: 'fondo del dock',
+        settings: self => self._extSettings(DASH2DOCK_UUID, 'org.gnome.shell.extensions.dash2dock-lite'),
+        key: 'background-color', light: 'dock-background-light', dark: 'dock-background-dark', type: '(dddd)',
+        valid: () => true,
+    },
+];
 
 export class ThemeFollow {
     constructor(settings) {
@@ -33,12 +58,15 @@ export class ThemeFollow {
     }
 
     enable() {
+        this._ext = new Map();
         this._iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._iface.connectObject('changed::color-scheme', () => this._sync(), this);
-        this._settings.connectObject(
-            'changed::shell-theme-light', () => this._sync(),
-            'changed::shell-theme-dark', () => this._sync(),
-            this);
+        for (const t of TARGETS) {
+            this._settings.connectObject(
+                `changed::${t.light}`, () => this._sync(),
+                `changed::${t.dark}`, () => this._sync(),
+                this);
+        }
         this._sync();
     }
 
@@ -46,41 +74,56 @@ export class ThemeFollow {
         this._iface?.disconnectObject(this);
         this._settings.disconnectObject(this);
         this._iface = null;
-        this._userTheme = null;
+        this._ext = null;
     }
 
-    // Le impostazioni di User Themes stanno nello schema della sua cartella:
-    // si legge da lì (riprovando al cambio successivo se non è ancora caricata).
-    _userThemeSettings() {
-        if (this._userTheme)
-            return this._userTheme;
-        const ext = Main.extensionManager.lookup(USER_THEME_UUID);
-        const dir = ext?.dir?.get_child('schemas');
+    // Le impostazioni delle altre estensioni stanno nello schema della loro
+    // cartella: si leggono da lì (riprovando al cambio successivo se mancano).
+    _extSettings(uuid, schemaId) {
+        if (this._ext.has(uuid))
+            return this._ext.get(uuid);
+        const dir = Main.extensionManager.lookup(uuid)?.dir?.get_child('schemas');
         if (!dir?.query_exists(null))
             return null;
         const source = Gio.SettingsSchemaSource.new_from_directory(
             dir.get_path(), Gio.SettingsSchemaSource.get_default(), false);
-        const schema = source.lookup(USER_THEME_SCHEMA, false);
-        if (schema)
-            this._userTheme = new Gio.Settings({settings_schema: schema});
-        return this._userTheme ?? null;
+        const schema = source.lookup(schemaId, false);
+        if (!schema)
+            return null;
+        const settings = new Gio.Settings({settings_schema: schema});
+        this._ext.set(uuid, settings);
+        return settings;
     }
 
     _sync() {
         const dark = this._iface.get_string('color-scheme') === 'prefer-dark';
-        const name = this._settings.get_string(dark ? 'shell-theme-dark' : 'shell-theme-light');
-        if (!name)
+        for (const t of TARGETS) {
+            try {
+                this._apply(t, dark);
+            } catch (e) {
+                console.warn(`famiglia-tweaks: ${t.name} non aggiornato: ${e}`);
+            }
+        }
+    }
+
+    _apply(t, dark) {
+        const text = this._settings.get_string(dark ? t.dark : t.light);
+        if (!text)
             return;
-        if (!shellThemeExists(name)) {
-            console.warn(`famiglia-tweaks: tema della shell "${name}" non installato, lascio quello attuale`);
+        // stringhe semplici per i temi, testo GVariant per il colore del dock
+        const value = t.type === 's'
+            ? new GLib.Variant('s', text)
+            : GLib.Variant.parse(new GLib.VariantType(t.type), text, null, null);
+        if (!t.valid(value)) {
+            console.warn(`famiglia-tweaks: ${t.name} "${text}" non installato, lascio quello attuale`);
             return;
         }
-        const userTheme = this._userThemeSettings();
-        if (!userTheme) {
-            console.warn('famiglia-tweaks: User Themes non trovato, il tema della shell non segue lo stile scuro');
+        const settings = t.settings(this);
+        if (!settings) {
+            console.warn(`famiglia-tweaks: ${t.name}: estensione non trovata`);
             return;
         }
-        if (userTheme.get_string('name') !== name)
-            userTheme.set_string('name', name);
+        if (!settings.get_value(t.key).equal(value))
+            settings.set_value(t.key, value);
     }
 }

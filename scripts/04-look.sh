@@ -27,6 +27,10 @@ SRC_DIR="$STATE_DIR/src"
 EXT_DIR="$HOME/.local/share/gnome-shell/extensions"
 DOCK_UUID=dash2dock-lite@icedman.github.com
 TWEAKS_UUID=famiglia@dotfiles-famiglia
+# Fondo del dock (Dash2Dock, RGBA da 0 a 1): bianco velato col chiaro (i puntini
+# della griglia app restano leggibili), grafite velato con lo scuro.
+DOCK_BG_LIGHT='(1.0, 1.0, 1.0, 0.45)'
+DOCK_BG_DARK='(0.11, 0.11, 0.13, 0.55)'
 LOCK_UUID=lockscreen@dotfiles-famiglia
 # Estensioni da attivare / da togliere in questo giro, e firma dell'ultimo
 # insieme che ha superato la prova in headless (vedi activate_extensions).
@@ -317,10 +321,9 @@ apps-icon true
 trash-icon false
 mounted-icon false
 D2DL
-  # fondo del dock: bianco velato col tema chiaro (i puntini della griglia app
-  # restano leggibili), quello di Dash2Dock col tema scuro
-  if [[ "$THEME" == light ]]; then dset $d/background-color '(1.0, 1.0, 1.0, 0.45)'
-  else dreset $d/background-color; fi
+  # fondo del dock secondo il tema scelto (poi lo cambia theme-follow al clic su "Stile scuro")
+  if [[ "$THEME" == light ]]; then dset $d/background-color "$DOCK_BG_LIGHT"
+  else dset $d/background-color "$DOCK_BG_DARK"; fi
   # Blur my Shell: con Dash2Dock il suo componente "dash-to-dock" non serve (il
   # dock ha la sua sfocatura); col notch il pannello resta trasparente.
   dset /org/gnome/shell/extensions/blur-my-shell/dash-to-dock/blur false
@@ -395,12 +398,16 @@ configure_tweaks() {
   dset $p/notch-osd false
   dset $p/notch-battery true
   dset $p/panel-battery true
-  # "Stile scuro" dal menu rapido o da Impostazioni: anche calendario, notifiche e
-  # menu rapido diventano scuri, subito (tema della shell scambiato al volo)
+  # "Stile scuro" dal menu rapido o da Impostazioni: anche calendario, notifiche,
+  # menu rapido, app GTK3 e fondo del dock diventano scuri, subito al clic
   dset $p/shell-theme-light "'WhiteSur-Light'"
   dset $p/shell-theme-dark "'WhiteSur-Dark'"
+  dset $p/gtk-theme-light "'WhiteSur-Light'"
+  dset $p/gtk-theme-dark "'WhiteSur-Dark'"
+  dset $p/dock-background-light "'$DOCK_BG_LIGHT'"
+  dset $p/dock-background-dark "'$DOCK_BG_DARK'"
   dset $p/theme-follow true
-  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, menu chiari/scuri secondo lo stile"
+  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, menu, app GTK3 e dock chiari/scuri secondo lo stile"
 }
 
 # ---------- sfondi e schermata di blocco ----------

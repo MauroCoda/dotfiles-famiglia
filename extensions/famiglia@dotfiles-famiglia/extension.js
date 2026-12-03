@@ -9,7 +9,7 @@
 //   shell-animations   curve e durate uniformi per panoramica, griglia app, Alt+Tab
 //   dock-minimize-target riduzione a icona verso l'icona del dock (Dash2Dock)
 //   panel-battery      batteria con percentuale nella barra (solo portatili)
-//   theme-follow       tema della shell (menu, calendario) che segue lo stile scuro
+//   theme-follow       tema della shell, tema GTK3 e fondo del dock che seguono lo stile scuro
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
