@@ -61,6 +61,10 @@ LOGIN_STYLE="${LOGIN_STYLE:-famiglia}"
 # Preferiti del dock, in ordine (nomi .desktop; le app non installate si saltano).
 DOCK_FAVORITES="${DOCK_FAVORITES:-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop famiglia-onedrive-foto.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
 
+# Scrivanie: dynamic (come GNOME: una nuova quando serve, quelle vuote spariscono) |
+# single (una sola: nessuna finestra "persa" su un'altra scrivania).
+WORKSPACES="${WORKSPACES:-dynamic}"
+
 # ---- tranquillità (scripts/06-updates.sh, 07-remote.sh) ----
 # Aggiornamenti automatici e silenziosi di sistema (apt), snap e flatpak, senza richieste: yes | no.
 # Giochi (02-apps): solitari, prato fiorito, mahjongg, sudoku, scacchi, snake,
@@ -87,7 +91,7 @@ PREFLIGHT="${PREFLIGHT:-yes}"
 # =======================================================
 
 export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME GLASS TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
-export WALLPAPER LOCK_WALLPAPER NOTCH NOTCH_MEDIA NOTCH_SLIDERS DESKTOP_WIDGETS WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
+export WALLPAPER LOCK_WALLPAPER WORKSPACES NOTCH NOTCH_MEDIA NOTCH_SLIDERS DESKTOP_WIDGETS WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
 export DOCK_FAVORITES GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT EXTRA_APPS
 export DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT_TAG=setup

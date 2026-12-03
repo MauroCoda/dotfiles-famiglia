@@ -932,6 +932,25 @@ prova, copertina generata) e screenshot:
 **Nella sessione:** chiavi accese. La versione in esecuzione le legge al volo, quindi musica e
 volume nella notch sono attivi da subito. I cursori spariscono dal menu rapido dal prossimo accesso.
 
+## Modifica del 2026-12-03: scrivanie dinamiche (WORKSPACES)
+
+Lo step "Semplicità" di 04 limitava a una sola scrivania. Ora dipende dalla nuova opzione
+`WORKSPACES`:
+- **`dynamic`** (default), come GNOME:
+  - `org.gnome.mutter dynamic-workspaces true`: una scrivania nuova si aggiunge quando l'ultima si
+    riempie, e quelle vuote spariscono;
+  - `num-workspaces` torna al default, perché con le scrivanie dinamiche non conta;
+  - il popup di GNOME al cambio di scrivania torna visibile (`workspace-popup` di Just Perfection
+    al default), così si vede su quale scrivania si è;
+- **`single`**, come prima: una sola scrivania, nessun popup.
+
+L'opzione è controllata da `check_options` (un valore sbagliato ferma il setup) e documentata nel
+README.
+
+**Nella sessione:** applicato. `dynamic-workspaces` era già `true`, mentre `num-workspaces` (1) e
+`workspace-popup` (false) sono tornati al default; mutter li legge al volo. Il secondo giro dello
+step non cambia nulla.
+
 ## Cosa non è stato provato
 
 - **La sessione reale dopo logout/login.** La VM era usata via RDP, quindi lingua, tema ed

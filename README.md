@@ -29,7 +29,8 @@ foto, documenti.
 - **Programmi extra**, opzionali e nessuno di default: Spotify, Discord, Claude Desktop, Claude Code,
   Steam, VLC, Telegram, Signal, Bitwarden, VS Code, OBS Studio, GIMP. Si scelgono con una finestra a
   spunte alla fine del setup, e dopo dall'app **"Programmi extra"** nella griglia delle app.
-- Niente funzioni da esperto: niente angolo attivo, una sola scrivania, menu rapido di GNOME.
+- Niente funzioni da esperto: niente angolo attivo, menu rapido di GNOME. Scrivanie dinamiche come in GNOME
+  (oppure una sola, con `WORKSPACES=single`).
 
 ## Installazione
 
@@ -68,6 +69,7 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `DOCK_ICON_SIZE` | `40` | px, da `16` a `128` (`48` = grandi, `64` = molto grandi) |
 | `WALLPAPER`, `LOCK_WALLPAPER` | secondo il tema | `lago.jpg` `alba.jpg` `prato.jpg` `notte.jpg` |
 | `NOTCH`, `WEATHER_LOCATION` | `yes`, `Lugano` | |
+| `WORKSPACES` | `dynamic` | `dynamic` (come GNOME: una nuova quando serve, quelle vuote spariscono) · `single` (una sola scrivania) |
 | `NOTCH_MEDIA` | `yes` | `yes` · `no`: musica nella notch quando suona qualcosa (copertina, barrette, indietro/play/avanti) |
 | `NOTCH_SLIDERS` | `yes` | `yes` · `no`: volume e luminosità nella notch, tolti dal menu rapido |
 | `DESKTOP_WIDGETS` | `yes` | `yes` · `no` (orologio, meteo e calendario sul desktop) |

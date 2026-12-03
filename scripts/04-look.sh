@@ -3,7 +3,7 @@
 # testi e puntatore più grandi, dock in basso con ingrandimento, notch con
 # data/ora/meteo, animazioni morbide ma sobrie, sfondo, schermata di blocco.
 # Nessuna funzione da esperto: niente scorciatoie nuove, niente terminale
-# personalizzato, menu rapido di GNOME, una sola scrivania.
+# personalizzato, menu rapido di GNOME, scrivanie dinamiche (o una sola: WORKSPACES).
 # Tutto per l'utente corrente (~/.themes, ~/.local/share), nulla in /usr
 # tranne i pacchetti apt. Le opzioni sono in cima a setup.sh.
 set -euo pipefail
@@ -13,6 +13,7 @@ require_user
 THEME="${THEME:-light}"
 GLASS="${GLASS:-auto}"
 NOTCH_MEDIA="${NOTCH_MEDIA:-yes}"
+WORKSPACES="${WORKSPACES:-dynamic}"
 NOTCH_SLIDERS="${NOTCH_SLIDERS:-yes}"
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
@@ -338,17 +339,29 @@ configure_readability() {
 }
 
 # Niente sorprese: niente angolo attivo (la panoramica che si apre da sola
-# toccando l'angolo in alto a sinistra), una sola scrivania (niente finestre
-# "perse" su un'altra scrivania), all'avvio il desktop e non la panoramica.
+# toccando l'angolo in alto a sinistra), all'avvio il desktop e non la panoramica.
+# Scrivanie (WORKSPACES):
+#   dynamic  come GNOME: se ne aggiunge una quando l'ultima si riempie, quelle
+#            vuote spariscono; al cambio di scrivania il popup di GNOME
+#   single   una sola scrivania (niente finestre "perse" su un'altra), nessun popup
 configure_simple() {
   gset org.gnome.desktop.interface enable-hot-corners false
-  gset org.gnome.mutter dynamic-workspaces false
-  gset org.gnome.desktop.wm.preferences num-workspaces 1
-  # Just Perfection: al login il desktop (non la panoramica), nessun popup delle scrivanie
-  local jp=/org/gnome/shell/extensions/just-perfection
+  local jp=/org/gnome/shell/extensions/just-perfection what
+  if [[ "$WORKSPACES" == single ]]; then
+    gset org.gnome.mutter dynamic-workspaces false
+    gset org.gnome.desktop.wm.preferences num-workspaces 1
+    dset $jp/workspace-popup false
+    what="una sola scrivania"
+  else
+    gset org.gnome.mutter dynamic-workspaces true
+    # con le scrivanie dinamiche num-workspaces non conta: torna al valore di GNOME
+    dreset /org/gnome/desktop/wm/preferences/num-workspaces
+    dreset $jp/workspace-popup
+    what="scrivanie dinamiche"
+  fi
+  # Just Perfection: al login il desktop (non la panoramica)
   dset $jp/startup-status 0
-  dset $jp/workspace-popup false
-  record OK "Semplicità" "niente angolo attivo, una sola scrivania, desktop all'avvio"
+  record OK "Semplicità" "niente angolo attivo, $what, desktop all'avvio"
 }
 
 # Ubuntu Dock: in basso, staccato dai bordi, icone da DOCK_ICON_SIZE px fisse

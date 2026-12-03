@@ -248,6 +248,7 @@ check_options() {
   _opt() { err "$1"; bad=1; }
   case "${KEYBOARD:-ch}" in ch|ch-fr) ;; *) _opt "KEYBOARD deve essere ch o ch-fr (è '$KEYBOARD')" ;; esac
   case "${THEME:-light}" in light|dark|oled|glass) ;; *) _opt "THEME deve essere light, dark, oled o glass (è '$THEME')" ;; esac
+  case "${WORKSPACES:-dynamic}" in dynamic|single) ;; *) _opt "WORKSPACES deve essere dynamic o single (è '$WORKSPACES')" ;; esac
   case "${GLASS:-auto}" in auto|force|no) ;; *) _opt "GLASS deve essere auto, force o no (è '$GLASS')" ;; esac
   case "${DEFAULT_BROWSER:-chrome}" in chrome|firefox) ;; *) _opt "DEFAULT_BROWSER deve essere chrome o firefox (è '$DEFAULT_BROWSER')" ;; esac
   case "${LOGIN_STYLE:-famiglia}" in famiglia|default) ;; *) _opt "LOGIN_STYLE deve essere famiglia o default (è '$LOGIN_STYLE')" ;; esac
