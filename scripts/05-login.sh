@@ -9,9 +9,14 @@
 #   /usr/share/gdm/dconf/95-famiglia-login -> quello  (il link letto da generate-config)
 #   /usr/share/backgrounds/famiglia/login.jpg         (sfondo già sfocato e scurito:
 #                                                      GDM lo mostra via CSS, che non sfoca)
+#   /usr/share/gnome-shell/extensions/login@dotfiles-famiglia  (estensione di
+#                                                      sistema, solo nel login: data e
+#                                                      ora grandi al posto di quelle
+#                                                      piccole della barra)
 # Chiavi: com.ubuntu.login-screen (patch di Ubuntu: sfondo del login), font
 # Inter, tema chiaro o scuro come la sessione, testo e puntatore grandi come
-# nella sessione, orologio 24h, niente logo Ubuntu in basso.
+# nella sessione, orologio 24h, niente logo Ubuntu in basso, estensione
+# dell'orologio attiva (org.gnome.shell enabled-extensions del solo utente gdm).
 #
 # Sicurezza: un file dconf non valido farebbe fallire generate-config e quindi
 # l'avvio di GDM. Prima di installare, la configurazione completa (quella di
@@ -34,6 +39,8 @@ LINK=$GDM_DCONF_DIR/95-famiglia-login
 BG_DIR=/usr/share/backgrounds/famiglia
 BG=$BG_DIR/login.jpg
 COMPILED=/var/lib/gdm3/greeter-dconf-defaults
+LOGIN_EXT_UUID=login@dotfiles-famiglia
+LOGIN_EXT_DIR=/usr/share/gnome-shell/extensions/$LOGIN_EXT_UUID
 BACKUP_ROOT=/var/backups/famiglia-gdm
 # sfocatura e luminosità come la schermata di blocco (lockscreen@dotfiles-famiglia)
 BLUR='0x28'
@@ -72,6 +79,10 @@ validate() {
     if [[ "$got" != "'file://$BG'" ]]; then
       err "rilettura della configurazione: atteso 'file://$BG', letto $got"; rc=1
     fi
+    got="$(DCONF_PROFILE="$tmp/profile" gsettings get org.gnome.shell enabled-extensions 2>&1)"
+    if [[ "$got" != "['$LOGIN_EXT_UUID']" ]]; then
+      err "rilettura della configurazione: estensioni attese ['$LOGIN_EXT_UUID'], lette $got"; rc=1
+    fi
   fi
   rm -rf "$tmp"
   return $rc
@@ -103,6 +114,10 @@ color-scheme='$scheme'
 clock-format='24h'
 text-scaling-factor=$TEXT_SCALE
 cursor-size=$CURSOR_SIZE
+
+[org/gnome/shell]
+enabled-extensions=['$LOGIN_EXT_UUID']
+disable-user-extensions=false
 EOF
   if ! validate "$tmp/conf"; then
     rm -rf "$tmp"
@@ -112,6 +127,17 @@ EOF
   ok "configurazione GDM validata (compilata e riletta con i file di sistema)"
 
   local changed=0
+  # 3. estensione dell'orologio grande, per tutto il sistema (GDM non legge le
+  #    estensioni degli utenti). Se manca o è cambiata, si ricopia.
+  local src="$DOTFILES_DIR/extensions/$LOGIN_EXT_UUID"
+  if [[ -d $LOGIN_EXT_DIR ]] && diff -rq "$src" "$LOGIN_EXT_DIR" >/dev/null 2>&1; then
+    skip "estensione $LOGIN_EXT_UUID già installata e identica alla repo"
+  else
+    sudo rm -rf "$LOGIN_EXT_DIR"
+    sudo install -d -m 0755 "$LOGIN_EXT_DIR"
+    sudo install -m 0644 "$src"/* "$LOGIN_EXT_DIR/"
+    ok "estensione $LOGIN_EXT_UUID installata in $LOGIN_EXT_DIR"
+  fi
   if [[ -L $LINK && "$(readlink "$LINK")" == "$CONF" ]] && sudo cmp -s "$tmp/conf" "$CONF" && sudo cmp -s "$tmp/login.jpg" "$BG"; then
     skip "login GDM già configurato"
   else
@@ -134,13 +160,14 @@ EOF
   printf 'file-db:%s\n' "$COMPILED" > "$prof"
   got="$(DCONF_PROFILE="$prof" gsettings get com.ubuntu.login-screen background-picture-uri 2>&1 || true)"
   rm -f "$prof"
-  if [[ "$got" == "'file://$BG'" ]]; then
-    ok "GDM legge lo sfondo: $got"
+  local ext; ext="$(DCONF_PROFILE="$prof" gsettings get org.gnome.shell enabled-extensions 2>&1 || true)"
+  if [[ "$got" == "'file://$BG'" && "$ext" == "['$LOGIN_EXT_UUID']" ]]; then
+    ok "GDM legge lo sfondo: $got; estensioni: $ext"
   else
-    err "GDM non legge lo sfondo atteso (letto: $got). Ripristino: scripts/restore-gdm.sh"
+    err "GDM non legge la configurazione attesa (sfondo: $got, estensioni: $ext). Ripristino: scripts/restore-gdm.sh"
     return 1
   fi
-  record OK "Login GDM" "$LOCK_WALLPAPER sfocato, Inter, tema $THEME, testo x$TEXT_SCALE, puntatore $CURSOR_SIZE px, 24h, senza logo; ripristino: scripts/restore-gdm.sh"
+  record OK "Login GDM" "$LOCK_WALLPAPER sfocato, Inter, tema $THEME, testo x$TEXT_SCALE, puntatore $CURSOR_SIZE px, data e ora grandi in alto, senza logo; ripristino: scripts/restore-gdm.sh"
 }
 
 configure_gdm() {
@@ -150,7 +177,7 @@ configure_gdm() {
   fi
   if [[ "$LOGIN_STYLE" == famiglia ]]; then
     apply_famiglia
-  elif [[ -e $LINK || -e $CONF || -e $BG ]]; then
+  elif [[ -e $LINK || -e $CONF || -e $BG || -e $LOGIN_EXT_DIR ]]; then
     bash "$DOTFILES_DIR/scripts/restore-gdm.sh"
     record OK "Login GDM" "LOGIN_STYLE=default: configurazione tolta (restore-gdm.sh)"
   else

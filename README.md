@@ -74,7 +74,7 @@ scripts/07-remote.sh     Tailscale, Desktop remoto di GNOME, firewall, famiglia-
 scripts/preflight-shell.sh  prova delle estensioni in una gnome-shell headless prima di attivarle
 scripts/restore-gdm.sh   ripristino del login di Ubuntu (anche da TTY)
 scripts/tools/           famiglia-assistenza, generatore degli sfondi
-extensions/              Famiglia Tweaks (notch, animazioni), schermata di blocco, helper delle prove
+extensions/              Famiglia Tweaks (notch, animazioni), schermata di blocco, orologio del login, helper delle prove
 assets/                  sfondi e icone delle app web
 autoinstall/             autoinstall.yaml, firstboot.sh, check.sh
 tests/headless.sh        prove e screenshot in una gnome-shell headless isolata

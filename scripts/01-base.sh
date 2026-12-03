@@ -30,7 +30,8 @@ base_tools() {
 # Pacchetti di traduzione italiani (sistema, GNOME, dizionario per il controllo
 # ortografico), locale generato, lingua di sistema (/etc/default/locale, vale
 # anche per la schermata di login) e dell'utente (AccountsService: è quella che
-# GNOME usa per la sessione; Impostazioni ▸ Sistema ▸ Regione e lingua la mostra).
+# GNOME usa per la sessione; Impostazioni ▸ Sistema ▸ Regione e lingua la mostra)
+# e formati dell'utente (AccountsService FormatsLocale, vedi sotto).
 # LANGUAGE=it_CH:it: le traduzioni sono quasi tutte in "it", it_CH ricade lì.
 ACCOUNTS=org.freedesktop.Accounts
 
@@ -76,6 +77,24 @@ configure_language() {
       sudo gdbus call --system --dest $ACCOUNTS --object-path "$obj" --method $ACCOUNTS.User.SetLanguage "$LOCALE" >/dev/null
     ok "lingua dell'utente $(id -un): $LOCALE (vale dal prossimo accesso)"
     notice "Lingua italiana: vale dal prossimo accesso (esci e rientra, o riavvia)."
+  fi
+  # Formati (date, numeri, valuta) dell'utente: in Ubuntu li decide la proprietà
+  # FormatsLocale di AccountsService, che li scrive come LC_* in ~/.pam_environment
+  # (letto al login, vince su /etc/default/locale). Con FormatsLocale = C.UTF-8,
+  # come dopo SetLanguage su un utente senza formati, la sessione ha LC_TIME=C.UTF-8
+  # e calendario e notch escono in inglese ("Thursday", "Dec 3") anche con lingua
+  # e login in italiano. Impostazioni ▸ Regione chiama SetFormatsLocale: qui lo stesso,
+  # dopo SetLanguage. Vale anche per gli utenti creati dall'autoinstall (lo step gira
+  # al primo accesso).
+  local fmt
+  fmt="$(user_prop "$obj" FormatsLocale)"
+  if [[ "$fmt" == "$LOCALE" ]] && grep -qx "LC_TIME[[:space:]]*DEFAULT=$LOCALE" "$HOME/.pam_environment" 2>/dev/null; then
+    skip "formati dell'utente già $LOCALE"
+  else
+    gdbus call --system --dest $ACCOUNTS --object-path "$obj" --method $ACCOUNTS.User.SetFormatsLocale "$LOCALE" >/dev/null 2>&1 ||
+      sudo gdbus call --system --dest $ACCOUNTS --object-path "$obj" --method $ACCOUNTS.User.SetFormatsLocale "$LOCALE" >/dev/null
+    ok "formati dell'utente $(id -un): $LOCALE (prima: ${fmt:-nessuno}; valgono dal prossimo accesso)"
+    notice "Formati svizzeri (date in italiano): valgono dal prossimo accesso (esci e rientra, o riavvia)."
   fi
   gset org.gnome.system.locale region "$LOCALE"
   record OK "Lingua" "$LOCALE: traduzioni it (sistema, GNOME, ortografia), sistema e utente; formati svizzeri"

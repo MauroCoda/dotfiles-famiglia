@@ -246,6 +246,94 @@ anche tema GTK3 e dock. Provato dal vivo chiaro → scuro: i tre valori cambiano
 **Notato, non toccato.** Nella sessione attiva Facebook non è più nei preferiti del dock (tolto dalla
 sessione, non dagli script). Al prossimo `./setup.sh 04` lo step "Dock: preferiti" lo rimette.
 
+## Modifica del 2026-12-03: orologio grande nel login, formati italiani nella sessione
+
+### 1. Data e ora grandi nel login e nel blocco
+
+**Login (GDM).** GNOME mostra solo l'orologio piccolo al centro della barra ("gio 3 dic 11:26": è il
+`dateMenu` della modalità `gdm`). GDM non carica le estensioni degli utenti, ma carica quelle **di
+sistema** che dichiarano `"session-modes": ["gdm"]` e sono attive nella sua configurazione.
+
+- **Estensione nuova** `extensions/login@dotfiles-famiglia/`, attiva solo nel login. Nasconde
+  l'orologio della barra e mostra in alto al centro la data (22pt) sopra l'ora (88pt), in bianco con
+  un'ombra leggera.
+  - Formati del sistema (`it_CH`: "giovedì 3 dicembre"), 24 o 12 ore secondo `clock-format`.
+  - Si aggiorna ogni minuto (`GnomeDesktop.WallClock`).
+  - Disattivandola torna l'orologio di GNOME.
+- **`scripts/05-login.sh`**:
+  - copia l'estensione in `/usr/share/gnome-shell/extensions/login@dotfiles-famiglia`, solo se manca
+    o è cambiata;
+  - nella configurazione dconf di GDM aggiunge `[org/gnome/shell] enabled-extensions=['login@dotfiles-famiglia']`
+    e `disable-user-extensions=false`;
+  - `validate` controlla anche questa chiave prima di installare; la verifica finale la rilegge dal
+    database vero di GDM.
+- **`scripts/restore-gdm.sh`** toglie anche l'estensione.
+
+**Blocco.** Aveva già data sopra e ora grande (estensione `lockscreen@dotfiles-famiglia`). La data
+era a 17pt, in bianco all'88%, e sul cielo chiaro dello sfondo si leggeva poco. Ora è a 22pt, bianco
+pieno, con un'ombra leggera anche sull'ora: stesse misure del login.
+
+**Prove.**
+
+- Login: shell headless isolata avviata con `--mode=gdm`, in italiano, con l'estensione dalla repo.
+  GNOME vieta lo screenshot via D-Bus nel login, quindi l'ha scattato una piccola estensione di prova
+  dall'interno (solo nello scratchpad, non nella repo).
+- Prima: "gio 3 dic 11:31" piccolo nella barra. Dopo: "giovedì 3 dicembre" e "11:33" grandi, estensione
+  nello stato attivo e orologio della barra nascosto. Nella prova mancano sfondo, font Inter e lista
+  utenti: senza GDM vero non ci sono.
+- Configurazione di GDM: `validate` compila quella di sistema più la nostra e la rilegge: valida.
+  Con valori sbagliati la respinge (provato).
+- Blocco: shell headless con formati italiani, screenshot con data e ora nuove. Nessun errore.
+
+### 2. Calendario e notch in inglese nella sessione (causa e correzione)
+
+**Sintomo.** Dopo il riavvio il login è in italiano, ma nella sessione calendario e notch dicono
+"Thursday", "December", "Dec 3".
+
+**Causa.** La sessione aveva `LANG=it_IT.UTF-8` (traduzioni italiane) ma tutti i formati in
+`C.UTF-8`: `LC_TIME`, `LC_NUMERIC`, `LC_MONETARY`, ecc. `LC_TIME=C` dà nomi di giorni e mesi
+inglesi. Venivano da `~/.pam_environment`, letto al login, che vince su `/etc/default/locale`.
+
+- In Ubuntu quel file lo scrive AccountsService con gli helper di `/usr/share/language-tools`. I
+  `LC_*` li prende dalla proprietà **`FormatsLocale`** dell'utente, che valeva `C.UTF-8`.
+- Lo step 01 chiamava `SetLanguage`, che ha riscritto il file alle 10:13. Impostava anche
+  `org.gnome.system.locale region`, ma quella chiave **non** cambia `FormatsLocale`.
+- Impostazioni ▸ Regione chiama invece `SetFormatsLocale`.
+
+**Correzione** in `scripts/01-base.sh`, step "Lingua", dopo `SetLanguage`:
+
+- chiama `SetFormatsLocale it_CH.UTF-8` su AccountsService, senza sudo per il proprio utente, con sudo
+  come ripiego;
+- AccountsService riscrive i `LC_*` di `~/.pam_environment` con `it_CH.UTF-8`;
+- idempotente: salta se `FormatsLocale` e `LC_TIME` sono già giusti;
+- avviso "valgono dal prossimo accesso".
+
+Gli utenti creati dall'autoinstall sono coperti: lo step gira al loro primo accesso, dentro
+`setup.sh` avviato da `famiglia-firstboot`.
+
+**Prove.**
+
+- Riprodotto il guasto rimettendo `FormatsLocale` a `C.UTF-8`, cioè `LC_TIME=C.UTF-8` nel file: lo
+  step lo ripara (`it_CH.UTF-8`). Al giro dopo salta.
+- Con quei formati la data diventa "gio 3 dic" / "giovedì 3 dicembre".
+
+### Applicato e no
+
+- **Sessione dell'utente: applicato.**
+  - formati in AccountsService e `~/.pam_environment` corretti; calendario e notch in italiano dal
+    prossimo accesso;
+  - schermata di blocco aggiornata, dal prossimo accesso.
+- **Login (GDM): non applicato.** Serve root: copiare in `/usr/share` e ricompilare la configurazione
+  di GDM. La regola sudo temporanea usata nelle prove precedenti era stata tolta, e ricrearla è stato
+  bloccato dai controlli di sicurezza. Da lanciare a mano **in un terminale della sessione** (chiede
+  la password):
+
+  ```bash
+  cd ~/dotfiles-famiglia && ./setup.sh 05
+  ```
+
+  Ripristino, anche da TTY: `sudo bash ~/dotfiles-famiglia/scripts/restore-gdm.sh`.
+
 ## Cosa non è stato provato
 
 - **La sessione reale dopo logout/login.** La VM era usata via RDP, quindi lingua, tema ed
