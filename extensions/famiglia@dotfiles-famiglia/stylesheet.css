@@ -423,3 +423,10 @@
   background-color: #2f7cf6;
   color: #ffffff;
 }
+
+/* "Mostra i widget" nel calendario della barra in alto (solo con widget nascosti) */
+/* stesso aspetto delle schede "Oggi" e "Orologi mondiali" del tema; testo centrato */
+.famiglia-show-widgets {
+  font-weight: bold;
+  text-align: center;
+}

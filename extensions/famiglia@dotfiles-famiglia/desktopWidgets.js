@@ -87,6 +87,27 @@ export class DesktopWidgets {
         this._menu.addAction('Nascondi', () => this._setHidden(this._menuCard, true));
         this._showAllItem = this._menu.addAction('Mostra i widget nascosti', () => this._showAll());
 
+        // "Mostra i widget" anche nel calendario della barra in alto (la notch),
+        // sotto meteo e orologi: l'unica strada se sono nascosti tutti e tre.
+        // Visibile solo se almeno un widget è nascosto.
+        const dateMenu = Main.panel.statusArea.dateMenu;
+        const displays = dateMenu?._weatherItem?.get_parent();
+        if (displays) {
+            this._dateMenu = dateMenu;
+            this._showButton = new St.Button({
+                style_class: 'world-clocks-button famiglia-show-widgets',
+                label: 'Mostra i widget',
+                can_focus: true,
+                x_expand: true,
+                visible: false,
+            });
+            this._showButton.connectObject('clicked', () => {
+                dateMenu.menu.close();
+                this._showAll();
+            }, this);
+            displays.add_child(this._showButton);
+        }
+
         Main.layoutManager.connectObject('monitors-changed', () => this._layout(), this);
         global.display.connectObject(
             'workareas-changed', () => this._layout(),
@@ -134,6 +155,9 @@ export class DesktopWidgets {
         this._settings.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         global.display.disconnectObject(this);
+        this._showButton?.destroy();
+        this._showButton = null;
+        this._dateMenu = null;
         this._menu?.destroy();
         this._menu = null;
         this._menuManager = null;
@@ -243,6 +267,8 @@ export class DesktopWidgets {
             c.set_position(x, y);
         }
         this._anyHidden = anyHidden;
+        if (this._showButton)
+            this._showButton.visible = anyHidden;
     }
 
     // dentro l'area di lavoro (anche dopo un cambio di risoluzione)

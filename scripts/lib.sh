@@ -270,7 +270,7 @@ check_options() {
   done
   local id
   for id in ${WEBAPPS:-}; do
-    case "$id" in whatsapp|facebook|instagram|youtube|onedrive) ;; *) _opt "WEBAPPS: '$id' sconosciuta (whatsapp facebook instagram youtube onedrive)" ;; esac
+    case "$id" in whatsapp|facebook|instagram|youtube|onedrive|onedrive-foto) ;; *) _opt "WEBAPPS: '$id' sconosciuta (whatsapp facebook instagram youtube onedrive onedrive-foto)" ;; esac
   done
   unset -f _opt
   (( bad == 0 )) || exit 1

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Ubuntu Famiglia: icona dell'app web "onedrive-foto" (Foto di OneDrive). Foto con paesaggio e piccolo simbolo "Microsoft OneDrive" da Simple Icons (simpleicons.org), licenza CC0 1.0; fondo e composizione: dotfiles-famiglia. -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F8CFF"/><stop offset="1" stop-color="#3B3FC9"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8FF"/><stop offset="1" stop-color="#CFEBFF"/></linearGradient>
+    <clipPath id="ph"><rect x="28" y="32" width="72" height="56" rx="7"/></clipPath>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#g)"/>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#l)"/>
+  <!-- foto: cornice bianca, cielo, sole e colline -->
+  <rect x="22" y="26" width="84" height="68" rx="11" fill="#ffffff"/>
+  <g clip-path="url(#ph)">
+    <rect x="28" y="32" width="72" height="56" fill="url(#sky)"/>
+    <circle cx="80" cy="48" r="7" fill="#FFC531"/>
+    <path d="M28 76 L48 56 L64 70 L74 62 L100 82 L100 88 L28 88 Z" fill="#2E9E5B"/>
+    <path d="M28 88 L28 80 Q50 70 70 80 T100 78 L100 88 Z" fill="#5CC27F"/>
+  </g>
+  <!-- piccolo OneDrive in basso a destra -->
+  <circle cx="98" cy="98" r="19" fill="#ffffff"/>
+  <path transform="translate(86 86.5) scale(1)" fill="#0A5BC4" d="M19.453 9.95q.961.058 1.787.468.826.41 1.442 1.066.615.657.966 1.512.352.856.352 1.816 0 1.008-.387 1.893-.386.885-1.049 1.547-.662.662-1.546 1.049-.885.387-1.893.387H6q-1.242 0-2.332-.475-1.09-.475-1.904-1.29-.815-.814-1.29-1.903Q0 14.930 0 13.688q0-.985.31-1.887.311-.903.862-1.658.55-.756 1.324-1.325.774-.568 1.711-.861.434-.129.85-.187.416-.06.861-.082h.012q.515-.786 1.207-1.413.691-.627 1.5-1.066.808-.44 1.705-.668.896-.229 1.845-.229 1.278 0 2.456.417 1.177.416 2.144 1.16.967.744 1.658 1.78.692 1.038 1.008 2.28z"/>
+</svg>

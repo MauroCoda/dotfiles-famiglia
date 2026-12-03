@@ -9,12 +9,13 @@ foto, documenti.
 - **Dock in basso** (Ubuntu Dock) con le app preferite e il cestino; **notch** in alto con data, ora e meteo
   (Lugano); clic sulla notch = calendario.
 - **Widget sul desktop** stile macOS: orologio grande, meteo e calendario del mese, chiari o scuri
-  con lo stile.
+  con lo stile. Si spostano col mouse; col tasto destro "Ripristina posizione" e "Nascondi". Quelli
+  nascosti si rimettono con "Mostra i widget" nel calendario che si apre dall'orologio in alto.
 - **Anteprima rapida** in File con la barra spaziatrice; cursori WhiteSur anche nel login.
 - Schermata di **blocco e di login** curate, **sfondi** propri e liberi.
 - **App**: Google Chrome, Firefox, OnlyOffice (simile a Microsoft Office), Calendario, i giochi nella
   cartella "Giochi", e le app web
-  **WhatsApp, Facebook, Instagram, YouTube, OneDrive** con la loro icona, in una finestra senza
+  **WhatsApp, Facebook, Instagram, YouTube, OneDrive, Foto OneDrive** con la loro icona, in una finestra senza
   barre del browser.
 - **Aggiornamenti automatici e silenziosi** (sistema, snap, flatpak): nessuna richiesta, e nessun passaggio
   automatico alla versione successiva di Ubuntu (vedi sotto).
@@ -59,7 +60,7 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `NOTCH`, `WEATHER_LOCATION` | `yes`, `Lugano` | |
 | `DESKTOP_WIDGETS` | `yes` | `yes` · `no` (orologio, meteo e calendario sul desktop) |
 | `DEFAULT_BROWSER` | `chrome` | `chrome` · `firefox` |
-| `WEBAPPS` | tutte | `whatsapp facebook instagram youtube onedrive` |
+| `WEBAPPS` | tutte | `whatsapp facebook instagram youtube onedrive onedrive-foto` |
 | `GAMES` | `yes` | `yes` · `no` (giochi nella cartella "Giochi") |
 | `AUTO_UPDATES` | `yes` | `yes` · `no` |
 | `REMOTE_ASSIST`, `RDP_ALLOW_LAN` | `yes`, `no` | |

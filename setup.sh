@@ -21,8 +21,8 @@ KEYBOARD="${KEYBOARD:-ch}"
 # Browser predefinito (link, e-mail, documenti web): chrome | firefox.
 DEFAULT_BROWSER="${DEFAULT_BROWSER:-chrome}"
 # App web nella loro finestra (Chrome --app, senza barre del browser), con icona propria:
-# voci "id" tra: whatsapp facebook instagram youtube onedrive. Vuoto = nessuna.
-WEBAPPS="${WEBAPPS:-whatsapp facebook instagram youtube onedrive}"
+# voci "id" tra: whatsapp facebook instagram youtube onedrive onedrive-foto. Vuoto = nessuna.
+WEBAPPS="${WEBAPPS:-whatsapp facebook instagram youtube onedrive onedrive-foto}"
 
 # ---- aspetto (scripts/04-look.sh, 05-login.sh) ----
 # Tema: light (chiaro, più leggibile: default) | dark (scuro).
@@ -49,7 +49,7 @@ MENU_ANIMATION_MS="${MENU_ANIMATION_MS:-200}"
 # famiglia | default (quelle di Ubuntu).
 LOGIN_STYLE="${LOGIN_STYLE:-famiglia}"
 # Preferiti del dock, in ordine (nomi .desktop; le app non installate si saltano).
-DOCK_FAVORITES="${DOCK_FAVORITES:-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
+DOCK_FAVORITES="${DOCK_FAVORITES:-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop famiglia-onedrive-foto.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
 
 # ---- tranquillità (scripts/06-updates.sh, 07-remote.sh) ----
 # Aggiornamenti automatici e silenziosi di sistema (apt), snap e flatpak, senza richieste: yes | no.

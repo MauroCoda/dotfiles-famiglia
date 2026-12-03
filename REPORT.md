@@ -45,7 +45,7 @@ Provato il 2026-12-03 in una VM Ubuntu 26.04 (GNOME 50, Wayland, Hyper-V), con l
 | Flatpak + Flathub | per installare altre app in futuro; si aggiornano da sole (step 06) |
 | Giochi (`GAMES=yes`) | apt: AisleRiot (solitari, FreeCell), Mines, Mahjongg, Sudoku, Chess, Nibbles, SuperTux; Flathub: Space Cadet Pinball. Tutti nella cartella **"Giochi"** della griglia, non nel dock |
 
-### 03-webapps — WhatsApp, Facebook, Instagram, YouTube, OneDrive
+### 03-webapps — WhatsApp, Facebook, Instagram, YouTube, OneDrive, Foto OneDrive
 
 Ogni app ha un `~/.local/share/applications/famiglia-<id>.desktop` e un'icona propria in
 `~/.local/share/icons/hicolor/scalable/apps/`. Si apre con `google-chrome --app=URL`: è una finestra
@@ -57,7 +57,9 @@ Il dettaglio che fa funzionare il dock è `StartupWMClass`. Chrome su Wayland d�
 coincide, la finestra si apre con l'icona di Chrome e nel dock compare un doppione.
 
 Le icone sono squircle sfumati in stile macOS, fatti qui, con il simbolo bianco di
-[Simple Icons](https://simpleicons.org) (CC0).
+[Simple Icons](https://simpleicons.org) (CC0). Foto OneDrive (`onedrive-foto`) ha una foto con
+paesaggio su fondo indaco e il simbolo di OneDrive in un tondo bianco, per non confonderla con
+OneDrive.
 
 ### 04-look — aspetto
 
@@ -672,6 +674,42 @@ icone di DING, che si prendeva tutti i clic (anche il tasto destro apriva il men
 **Nella sessione:** impostazioni applicate e icone del desktop di nuovo dall'alto a destra. I
 widget nuovi, spostabili, **si vedono dal prossimo accesso**, perché la shell in esecuzione non
 ricarica il codice delle estensioni.
+
+## Modifica del 2026-12-03: "Mostra i widget", Foto OneDrive, niente 28.04
+
+**1. "Mostra i widget".** La richiesta era di metterlo nel menu del tasto destro sullo sfondo, ma quel
+menu è di DING, un programma separato (GTK) senza un modo per aggiungere voci. Le alternative erano
+modificare i file di DING installati da apt, che ogni aggiornamento sovrascrive, o aprire un menu
+nostro al posto del suo. **Scelta concordata:** pulsante nel calendario che si apre dall'orologio in
+alto (la notch).
+- Il pulsante "Mostra i widget" sta sotto "Oggi" e "Orologi mondiali", con lo stesso aspetto
+  (classe del tema `world-clocks-button`), in chiaro e in scuro. È visibile **solo se almeno un
+  widget è nascosto**.
+- Il clic chiude il calendario e rimostra tutti i widget, ognuno **nella posizione salvata**.
+- È nel menu dell'orologio di GNOME, quindi c'è anche con `NOTCH=no`.
+- Prove nella shell isolata, con i tre widget nascosti e il calendario salvato in (600, 300):
+  pulsante visibile, clic, i tre widget di nuovo visibili, il calendario al suo posto e
+  `desktop-widgets-layout` = `{"calendar":{"x":600,"y":300}}`. Riaperto il calendario, il pulsante non
+  c'è più.
+- Famiglia Tweaks versione 7.
+
+**2. Foto OneDrive** (`https://photos.onedrive.com/`), app web come le altre (step 03, id
+`onedrive-foto`, `StartupWMClass=chrome-photos.onedrive.com__-Default`).
+- Icona nuova `assets/webapps/onedrive-foto.svg`.
+- Nel dock subito dopo OneDrive (`DOCK_FAVORITES`), in `WEBAPPS` e tra i valori accettati.
+- Corretto un difetto che sarebbe comparso con questo id: lo step decideva se un'app era scelta con
+  `grep -w`, che considera il trattino un separatore. Così `onedrive` risultava presente anche con la
+  sola `onedrive-foto`, e togliere OneDrive da `WEBAPPS` non l'avrebbe tolta. Ora il confronto è
+  esatto, parola per parola.
+- Step 03 eseguito due volte: il secondo giro non cambia nulla. Nella sessione: app e dock
+  applicati.
+
+**3. Nessun passaggio a 28.04.** Era già fatto (modifica precedente, step "Nessun passaggio alla
+versione successiva" in `06-updates.sh`, sezione "Passare alla LTS successiva" nel README).
+Ricontrollato: `/etc/update-manager/release-upgrades` sul PC ha `Prompt=never`. Nessun comando sudo
+da lanciare.
+
+**Prova completa delle 8 estensioni** superata; secondo giro degli step senza modifiche.
 
 ## Cosa non è stato provato
 

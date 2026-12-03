@@ -21,7 +21,7 @@ WINDOW_ANIMATION_MS="${WINDOW_ANIMATION_MS:-250}"
 MENU_ANIMATION_MS="${MENU_ANIMATION_MS:-200}"
 LOGIN_STYLE="${LOGIN_STYLE:-famiglia}"
 PREFLIGHT="${PREFLIGHT:-yes}"
-DOCK_FAVORITES="${DOCK_FAVORITES-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
+DOCK_FAVORITES="${DOCK_FAVORITES-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop famiglia-onedrive-foto.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
 WALLPAPER_DIR="$HOME/.local/share/backgrounds/famiglia"
 
 SRC_DIR="$STATE_DIR/src"

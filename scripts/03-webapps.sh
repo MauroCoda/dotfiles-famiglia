@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # App web con icona propria nel dock: WhatsApp Web, Facebook, Instagram,
-# YouTube, OneDrive. Si aprono in una finestra di Chrome senza barre del
+# YouTube, OneDrive e Foto di OneDrive. Si aprono in una finestra di Chrome senza barre del
 # browser (chrome --app), con il profilo normale di Chrome: un accesso fatto
 # nel browser vale anche nell'app, e i link esterni si aprono in Chrome.
 # Nessun permesso di root: file in ~/.local/share.
@@ -8,7 +8,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_user
 
-WEBAPPS="${WEBAPPS:-whatsapp facebook instagram youtube onedrive}"
+WEBAPPS="${WEBAPPS:-whatsapp facebook instagram youtube onedrive onedrive-foto}"
 APPS_DIR="$HOME/.local/share/applications"
 ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/apps"
 
@@ -17,7 +17,8 @@ CATALOG='whatsapp|WhatsApp|https://web.whatsapp.com/|Messaggi e chiamate con Wha
 facebook|Facebook|https://www.facebook.com/|Facebook in una finestra propria|Network;
 instagram|Instagram|https://www.instagram.com/|Foto e video di Instagram|Network;
 youtube|YouTube|https://www.youtube.com/|Video di YouTube|AudioVideo;Video;
-onedrive|OneDrive|https://onedrive.live.com/|I tuoi file su Microsoft OneDrive|Network;FileTransfer;'
+onedrive|OneDrive|https://onedrive.live.com/|I tuoi file su Microsoft OneDrive|Network;FileTransfer;
+onedrive-foto|Foto OneDrive|https://photos.onedrive.com/|Le tue foto su Microsoft OneDrive|Graphics;Photography;Network;'
 
 # Chrome su Wayland dà alla finestra di un'app --app l'id "chrome-<host>_<percorso con / -> _>-<profilo>"
 # (verificato: https://web.whatsapp.com/ -> chrome-web.whatsapp.com__-Default);
@@ -40,7 +41,7 @@ install_webapps() {
   while IFS='|' read -r id name url comment cats; do
     [[ -n "$id" ]] || continue
     d="$APPS_DIR/famiglia-$id.desktop"
-    if ! grep -qw -- "$id" <<<"$WEBAPPS"; then
+    if [[ " $(echo $WEBAPPS) " != *" $id "* ]]; then
       if [[ -f "$d" ]]; then rm -f "$d" "$ICON_DIR/famiglia-$id.svg"; ok "$name tolta (non in WEBAPPS)"; changed=1; fi
       continue
     fi
