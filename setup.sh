@@ -63,6 +63,13 @@ REMOTE_ASSIST="${REMOTE_ASSIST:-yes}"
 # Desktop remoto anche dalla rete di casa, oltre che da Tailscale: no (più sicuro) | yes.
 RDP_ALLOW_LAN="${RDP_ALLOW_LAN:-no}"
 
+# ---- programmi extra (scripts/08-extra.sh, alla fine) ----
+# Programmi opzionali, nessuno di default. chiedi = finestra a spunte alla fine del setup;
+# elenco di id = installati senza finestra (installazioni automatiche); vuoto = nessuno.
+# id: spotify discord claude-desktop claude-code steam vlc telegram signal bitwarden vscode obs gimp
+# Dopo si scelgono dall'app "Programmi extra" nella griglia delle app.
+EXTRA_APPS="${EXTRA_APPS-chiedi}"
+
 # ---- prove ----
 # Prova ogni nuovo insieme di estensioni in una gnome-shell headless (scripts/preflight-shell.sh)
 # prima di attivarlo nella sessione: yes (solo se qualcosa è cambiato) | always | no.
@@ -71,7 +78,7 @@ PREFLIGHT="${PREFLIGHT:-yes}"
 
 export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
 export WALLPAPER LOCK_WALLPAPER NOTCH DESKTOP_WIDGETS WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
-export DOCK_FAVORITES GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT
+export DOCK_FAVORITES GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT EXTRA_APPS
 export DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT_TAG=setup
 # shellcheck source=scripts/lib.sh

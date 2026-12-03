@@ -112,6 +112,66 @@ Verifica: `apt-config dump` e `unattended-upgrade --dry-run` confermano le origi
 | Firewall | ufw: tutto chiuso in entrata, aperto in uscita. RDP permesso **solo dall'interfaccia Tailscale** (`tailscale0`). `RDP_ALLOW_LAN=yes` lo apre anche alla rete locale |
 | `famiglia-assistenza` | in `/usr/local/bin`: login a Tailscale come operatore utente, password del Desktop remoto, stato |
 
+### 08-extra — programmi extra (opzionali)
+
+Strumento `scripts/tools/famiglia-programmi-extra`, installato in `/usr/local/lib/famiglia/`, di
+proprietà di root: così pkexec lo può lanciare senza che un utente lo possa modificare. Nella griglia
+delle app c'è "Programmi extra" (`/usr/local/share/applications/famiglia-programmi-extra.desktop`).
+
+**La finestra.** `zenity --list --checklist` con nome, a cosa serve e stato.
+- Quelli già installati, da qualunque fonte (snap, apt o flatpak), sono spuntati e marcati "Già
+  installato". zenity non sa bloccare una riga: se si toglie la spunta non succede nulla, perché
+  lo strumento non disinstalla mai.
+- Dopo «Installa»: barra di avanzamento ("Installo Telegram (2 di 3)…") e messaggio finale in
+  italiano con installati, già presenti e non riusciti, con il percorso del log
+  `/var/log/famiglia-programmi-extra.log`.
+- La parte di root gira con `sudo` se le credenziali sono già in cache (durante il setup),
+  altrimenti con `pkexec`, che chiede la password di amministratore. Se la password non viene data,
+  il messaggio lo dice. Claude Code si installa come utente, senza root.
+
+**Fonti** (verificate il 2026-12-03 con `snap info` e i metadati di Flathub):
+
+| Programma | Fonte | Aggiornamenti |
+|---|---|---|
+| Spotify | snap `spotify`, editore verificato Spotify (come nella repo di riferimento) | snap, da solo |
+| Discord | `.deb` ufficiale di discord.com (come nella repo di riferimento): lo snap e il flatpak sono della community | vedi sotto |
+| Claude Desktop | repo apt ufficiale di Anthropic `downloads.claude.ai` (come nella repo di riferimento) | unattended-upgrades |
+| Claude Code | installer nativo ufficiale `claude.ai/install.sh`, in `~/.local/bin` (come nella repo di riferimento) | si aggiorna da solo |
+| Steam | snap `steam`, editore verificato Canonical: include le librerie a 32 bit, niente i386 nel sistema | snap |
+| VLC | snap `vlc`, editore verificato VideoLAN | snap |
+| Telegram | snap `telegram-desktop`, editore verificato Telegram FZ-LLC | snap |
+| Signal | repo apt ufficiale `updates.signal.org` (solo amd64): lo snap è della community | unattended-upgrades |
+| Bitwarden | snap `bitwarden`, editore verificato Bitwarden (8bit Solutions) | snap |
+| VS Code | repo apt ufficiale Microsoft `packages.microsoft.com/repos/code`; il pacchetto non aggiunge un secondo `vscode.list` (debconf `code/add-microsoft-repo false`) | unattended-upgrades |
+| OBS Studio | Flathub `com.obsproject.Studio`, pubblicato da obsproject.com | flatpak, da solo |
+| GIMP | Flathub `org.gimp.GIMP`, pubblicato da gimp.org | flatpak, da solo |
+
+- `06-updates.sh` aggiunge agli Origins di unattended-upgrades i tre repo apt (`site=downloads.claude.ai`,
+  `site=updates.signal.org`, `site=packages.microsoft.com`). Se il repo non c'è, la riga non conta.
+- **Discord dal `.deb`** non ha un repo, quindi a ogni nuova versione chiederebbe di scaricare un
+  altro `.deb` e non partirebbe. Lo strumento imposta `SKIP_HOST_UPDATE` in
+  `~/.config/discord/settings.json`, così parte comunque. Per aggiornarlo davvero serve un
+  intervento a mano: non è automatico.
+
+**Setup.** `08-extra.sh` è l'ultimo step:
+- `EXTRA_APPS=chiedi` (default) mostra la finestra, se c'è una sessione grafica;
+- `EXTRA_APPS="spotify discord"` installa senza finestra, per le installazioni automatiche;
+- `EXTRA_APPS=""` non installa nulla.
+- Id controllati da `check_options`.
+
+**Prove.**
+- `--stato` sul PC: Claude Code risulta già installato, gli altri no.
+- Installazione simulata (`FAMIGLIA_EXTRA_PROVA=1`, nessuna modifica al sistema), nel terminale: uno
+  installato, uno già presente, uno in errore, Claude Code; messaggio finale e codice di uscita 1 per
+  l'errore. Un id sconosciuto è rifiutato con l'elenco dei validi.
+- Finestra nella shell isolata, con screenshot:
+  - elenco con Claude Code e VLC spuntati "Già installato";
+  - barra "Installo Telegram (2 di 3)…";
+  - avviso finale "Installati: Spotify, Telegram … Non è stato possibile installare: GIMP …".
+- Chiavi e installer delle fonti raggiungibili; OBS e GIMP presenti su Flathub.
+- **Non provate qui**: le installazioni vere, perché servono root e la password. Vedi i comandi nel
+  messaggio di consegna.
+
 ## Prove fatte in questa VM
 
 1. **`./setup.sh` completo**, step per step. Tutti OK dopo le correzioni sotto. Secondo giro: nessuna

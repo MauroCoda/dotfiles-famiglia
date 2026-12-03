@@ -272,6 +272,12 @@ check_options() {
   for id in ${WEBAPPS:-}; do
     case "$id" in whatsapp|facebook|instagram|youtube|onedrive|onedrive-foto) ;; *) _opt "WEBAPPS: '$id' sconosciuta (whatsapp facebook instagram youtube onedrive onedrive-foto)" ;; esac
   done
+  if [[ "${EXTRA_APPS-chiedi}" != chiedi ]]; then
+    for id in ${EXTRA_APPS:-}; do
+      case "$id" in spotify|discord|claude-desktop|claude-code|steam|vlc|telegram|signal|bitwarden|vscode|obs|gimp) ;;
+        *) _opt "EXTRA_APPS: '$id' sconosciuto (chiedi, vuoto, o id tra: spotify discord claude-desktop claude-code steam vlc telegram signal bitwarden vscode obs gimp)" ;; esac
+    done
+  fi
   unset -f _opt
   (( bad == 0 )) || exit 1
 }

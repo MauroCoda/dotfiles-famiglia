@@ -1,0 +1,308 @@
+#!/usr/bin/env bash
+# famiglia-programmi-extra — programmi opzionali da scegliere con le spunte.
+#
+# Installato da scripts/08-extra.sh in /usr/local/lib/famiglia/ (di root: pkexec
+# lo può lanciare senza che un utente lo modifichi) e nella griglia delle app come
+# "Programmi extra".
+#
+# Uso:
+#   famiglia-programmi-extra                 finestra a spunte (zenity), barra di
+#                                            avanzamento e messaggio finale
+#   famiglia-programmi-extra --installa ID…  senza finestra, nel terminale (setup.sh,
+#                                            EXTRA_APPS="spotify discord")
+#   famiglia-programmi-extra --stato         una riga per programma: id, installato
+#                                            (si/no), nome
+#   famiglia-programmi-extra --root ID…      (interno) la parte che serve root,
+#                                            lanciata con sudo o pkexec
+#
+# Ogni programma dalla fonte ufficiale più affidabile:
+#   snap con editore verificato (**), Flathub pubblicato dal progetto stesso,
+#   repo apt ufficiale (si aggiorna da solo: vedi 06-updates.sh), .deb ufficiale.
+# Già installato (da qualunque fonte) = spuntato e lasciato com'è: niente viene
+# mai disinstallato né installato due volte.
+#
+# Prove: FAMIGLIA_EXTRA_PROVA=1 non installa nulla, simula (stato da
+# FAMIGLIA_EXTRA_INSTALLATI="id id", errore per gli id in FAMIGLIA_EXTRA_ERRORE,
+# FAMIGLIA_EXTRA_SCELTA="id id" salta la finestra a spunte).
+set -uo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+TITLE="Programmi extra"
+LOG=/var/log/famiglia-programmi-extra.log
+PROVA="${FAMIGLIA_EXTRA_PROVA:-}"
+
+# id|Nome|Descrizione|fonte|controlli "già installato" (snap:x apt:x flatpak:x cmd:x)
+CATALOG='spotify|Spotify|Musica e podcast|snap:spotify|snap:spotify apt:spotify-client flatpak:com.spotify.Client
+discord|Discord|Chat e chiamate con amici e gruppi|deb-discord|apt:discord snap:discord flatpak:com.discordapp.Discord
+claude-desktop|Claude Desktop|Assistente Claude di Anthropic|apt-claude|apt:claude-desktop
+claude-code|Claude Code|Claude nel terminale, per programmare|claude-code|cmd:claude
+steam|Steam|Negozio e libreria di giochi|snap:steam|snap:steam apt:steam-installer apt:steam-launcher flatpak:com.valvesoftware.Steam
+vlc|VLC|Riproduce video e musica di ogni tipo|snap:vlc|snap:vlc apt:vlc flatpak:org.videolan.VLC
+telegram|Telegram|Messaggi e chiamate|snap:telegram-desktop|snap:telegram-desktop apt:telegram-desktop flatpak:org.telegram.desktop
+signal|Signal|Messaggi e chiamate private|apt-signal|apt:signal-desktop snap:signal-desktop flatpak:org.signal.Signal
+bitwarden|Bitwarden|Custodisce le password|snap:bitwarden|snap:bitwarden flatpak:com.bitwarden.desktop
+vscode|VS Code|Editor di testo e codice di Microsoft|apt-vscode|apt:code snap:code flatpak:com.visualstudio.code
+obs|OBS Studio|Registra lo schermo e fa dirette|flathub:com.obsproject.Studio|flatpak:com.obsproject.Studio apt:obs-studio snap:obs-studio
+gimp|GIMP|Ritocco di foto e immagini|flathub:org.gimp.GIMP|flatpak:org.gimp.GIMP apt:gimp snap:gimp'
+
+field() {   # field ID N : campo N (1 = id) della riga del catalogo
+  awk -F'|' -v id="$1" -v n="$2" '$1 == id {print $n}' <<<"$CATALOG"
+}
+all_ids() { cut -d'|' -f1 <<<"$CATALOG"; }
+known() { [[ -n "$(field "$1" 1)" ]]; }
+
+is_installed() {
+  local id="$1" c
+  if [[ -n "$PROVA" ]]; then
+    [[ " ${FAMIGLIA_EXTRA_INSTALLATI:-} " == *" $id "* ]]; return
+  fi
+  for c in $(field "$id" 5); do
+    case "$c" in
+      snap:*)    snap list "${c#snap:}" >/dev/null 2>&1 && return 0 ;;
+      apt:*)     dpkg-query -W -f='${Status}' "${c#apt:}" 2>/dev/null | grep -q 'install ok installed' && return 0 ;;
+      flatpak:*) flatpak info "${c#flatpak:}" >/dev/null 2>&1 && return 0 ;;
+      cmd:*)     { command -v "${c#cmd:}" || ls "$HOME/.local/bin/${c#cmd:}"; } >/dev/null 2>&1 && return 0 ;;
+    esac
+  done
+  return 1
+}
+
+# =====================================================================
+# Parte di root (--root): protocollo su stdout, una riga per evento:
+#   INIZIO id          RISULTATO id ok|gia|errore
+# Tutto il resto (apt, snap, flatpak) va in $LOG.
+# =====================================================================
+add_apt_repo() {   # add_apt_repo nome url-chiave corpo-deb822
+  local name="$1" key="$2" body="$3" tmp
+  tmp="$(mktemp)"
+  curl -fsSL "$key" -o "$tmp" || { rm -f "$tmp"; return 1; }
+  grep -q -- '-----BEGIN PGP' "$tmp" && { gpg --batch --yes --dearmor -o "$tmp.gpg" "$tmp" && mv "$tmp.gpg" "$tmp"; }
+  install -D -m 0644 "$tmp" "/etc/apt/keyrings/$name.gpg"; rm -f "$tmp"
+  printf '%s\nSigned-By: /etc/apt/keyrings/%s.gpg\n' "$body" "$name" > "/etc/apt/sources.list.d/$name.sources"
+  apt-get update -qq
+}
+
+apt_get() { DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$@"; }
+
+ensure_flathub() {
+  command -v flatpak >/dev/null || { apt-get update -qq; apt_get flatpak; } || return 1
+  flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+}
+
+install_root() {   # install_root ID : installa davvero (già da root)
+  local id="$1" src url ver tmp
+  src="$(field "$id" 4)"
+  case "$src" in
+    snap:*)
+      snap install "${src#snap:}" ;;
+    flathub:*)
+      ensure_flathub && flatpak install --system -y --noninteractive flathub "${src#flathub:}" ;;
+    deb-discord)
+      # .deb ufficiale di discord.com (nessun repo apt; snap e flatpak sono della community)
+      url="$(curl -fsSIL -o /dev/null -w '%{url_effective}' 'https://discord.com/api/download?platform=linux&format=deb')" || return 1
+      ver="$(basename "$(dirname "$url")")"
+      echo "Discord $ver da $url"
+      tmp="$(mktemp -d)"; chmod 755 "$tmp"
+      curl -fL --retry 3 -sS -o "$tmp/discord.deb" "$url" && chmod 644 "$tmp/discord.deb" &&
+        apt-get update -qq && apt_get "$tmp/discord.deb"
+      local rc=$?; rm -rf "$tmp"; return $rc ;;
+    apt-claude)
+      # repo apt ufficiale di Anthropic (come la repo di riferimento); se c'è già il
+      # .list dell'installer ufficiale non se ne aggiunge un secondo
+      if [[ ! -f /etc/apt/sources.list.d/claude-desktop.list ]]; then
+        add_apt_repo claude-desktop https://downloads.claude.ai/claude-desktop/key.asc \
+'Types: deb
+URIs: https://downloads.claude.ai/claude-desktop/apt/stable
+Suites: stable
+Components: main
+Architectures: amd64 arm64' || return 1
+      fi
+      apt_get claude-desktop ;;
+    apt-signal)
+      add_apt_repo signal-desktop https://updates.signal.org/desktop/apt/keys.asc \
+'Types: deb
+URIs: https://updates.signal.org/desktop/apt
+Suites: xenial
+Components: main
+Architectures: amd64' && apt_get signal-desktop ;;
+    apt-vscode)
+      # il pacchetto chiederebbe di aggiungere un suo vscode.list: il repo è già qui
+      echo 'code code/add-microsoft-repo boolean false' | debconf-set-selections
+      add_apt_repo vscode https://packages.microsoft.com/keys/microsoft.asc \
+'Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: amd64 arm64' && apt_get code ;;
+    *) echo "fonte sconosciuta: $src"; return 1 ;;
+  esac
+}
+
+root_main() {
+  [[ -n "$PROVA" || $EUID -eq 0 ]] || { echo "serve root" >&2; exit 1; }
+  local id
+  [[ -n "$PROVA" ]] && LOG=/dev/null
+  echo "==== $(date '+%F %T') installo: $*" >> "$LOG"
+  for id in "$@"; do
+    known "$id" || { echo "RISULTATO $id errore"; continue; }
+    echo "INIZIO $id"
+    if is_installed "$id"; then echo "RISULTATO $id gia"; continue; fi
+    if [[ -n "$PROVA" ]]; then
+      sleep 1
+      [[ " ${FAMIGLIA_EXTRA_ERRORE:-} " == *" $id "* ]] && echo "RISULTATO $id errore" || echo "RISULTATO $id ok"
+      continue
+    fi
+    echo "---- $id" >> "$LOG"
+    if install_root "$id" >> "$LOG" 2>&1 && is_installed "$id"; then
+      echo "RISULTATO $id ok"
+    else
+      echo "RISULTATO $id errore"
+    fi
+  done
+}
+
+# =====================================================================
+# Parte dell'utente
+# =====================================================================
+install_claude_code() {   # installer nativo ufficiale, in ~/.local/bin (niente root)
+  [[ -n "$PROVA" ]] && { sleep 1; return 0; }
+  curl -fsSL https://claude.ai/install.sh | bash
+}
+
+# Discord dal .deb chiede a ogni nuova versione di scaricarne un altro .deb e
+# non parte finché non lo si fa: con SKIP_HOST_UPDATE parte comunque.
+discord_settings() {
+  [[ -n "$PROVA" ]] && return 0
+  python3 -I - "$HOME/.config/discord/settings.json" <<'PY'
+import json, os, sys
+p = sys.argv[1]
+try:
+    d = json.load(open(p))
+except Exception:
+    d = {}
+if d.get("SKIP_HOST_UPDATE") is not True:
+    d["SKIP_HOST_UPDATE"] = True
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(d, open(p, "w"), indent=2)
+PY
+}
+
+esito() { case "$1" in ok) echo installato ;; gia) echo "già presente" ;; *) echo "NON installato" ;; esac; }
+
+# run_install MODO ID… : MODO = terminale | finestra. In finestra scrive su stdout
+# le righe per zenity --progress; i risultati vanno in $RESULTS ("id esito").
+run_install() {
+  local mode="$1"; shift
+  local ids=("$@") root_ids=() user_ids=() id n=0 tot=$# line ev rid res
+  for id in "${ids[@]}"; do
+    if [[ "$id" == claude-code ]]; then user_ids+=("$id"); else root_ids+=("$id"); fi
+  done
+  say() {   # say "testo" : avanzamento
+    if [[ "$mode" == finestra ]]; then printf '%d\n# %s\n' $(( n * 100 / tot )) "$1"; else echo "  … $1"; fi
+  }
+  if (( ${#root_ids[@]} )); then
+    local runner=()
+    if [[ -n "$PROVA" ]]; then runner=()
+    elif [[ $EUID -eq 0 ]]; then runner=()
+    elif sudo -n true 2>/dev/null || [[ "$mode" == terminale ]]; then runner=(sudo)
+    else runner=(pkexec)
+    fi
+    [[ "$mode" == finestra ]] && say "Serve la password di amministratore…"
+    while IFS= read -r line; do
+      read -r ev rid res <<<"$line"
+      case "$ev" in
+        INIZIO)    say "Installo $(field "$rid" 2) ($(( n + 1 )) di $tot)…" ;;
+        RISULTATO) echo "$rid $res" >> "$RESULTS"; n=$(( n + 1 ))
+                   [[ "$mode" == terminale ]] && echo "  $(field "$rid" 2): $(esito "$res")" ;;
+      esac
+    done < <("${runner[@]}" "$SELF" --root "${root_ids[@]}" 2>/dev/null)
+    # root non concesso (password annullata): gli altri restano non fatti
+    for id in "${root_ids[@]}"; do
+      grep -q "^$id " "$RESULTS" || { echo "$id annullato" >> "$RESULTS"; n=$(( n + 1 )); }
+    done
+  fi
+  for id in "${user_ids[@]}"; do
+    say "Installo $(field "$id" 2) ($(( n + 1 )) di $tot)…"
+    if is_installed "$id"; then res=gia
+    elif install_claude_code >/dev/null 2>&1; then res=ok
+    else res=errore; fi
+    echo "$id $res" >> "$RESULTS"; n=$(( n + 1 ))
+    [[ "$mode" == terminale ]] && echo "  $(field "$id" 2): $(esito "$res")"
+  done
+  grep -q '^discord \(ok\|gia\)' "$RESULTS" && discord_settings
+  [[ "$mode" == finestra ]] && printf '100\n# Fatto\n'
+  return 0
+}
+
+# Messaggio finale in italiano dai risultati
+summary() {
+  local ok=() gia=() err=() ann=() id res msg=""
+  while read -r id res; do
+    case "$res" in
+      ok) ok+=("$(field "$id" 2)") ;; gia) gia+=("$(field "$id" 2)") ;;
+      annullato) ann+=("$(field "$id" 2)") ;; *) err+=("$(field "$id" 2)") ;;
+    esac
+  done < "$RESULTS"
+  join() { local IFS=,; local s="$*"; echo "${s//,/, }"; }
+  (( ${#ok[@]} ))  && msg+="Installati: $(join "${ok[@]}").\nLi trovi in \"Mostra applicazioni\".\n"
+  (( ${#gia[@]} )) && msg+="Erano già installati: $(join "${gia[@]}").\n"
+  (( ${#ann[@]} )) && msg+="Non installati, perché la password di amministratore non è stata data: $(join "${ann[@]}").\n"
+  (( ${#err[@]} )) && msg+="Non è stato possibile installare: $(join "${err[@]}"). Controlla la connessione a internet e riprova da \"Programmi extra\" (dettagli in $LOG).\n"
+  [[ -n "$msg" ]] || msg="Nessun programma da installare.\n"
+  printf '%b' "$msg"
+  (( ${#err[@]} + ${#ann[@]} == 0 ))
+}
+
+gui() {
+  command -v zenity >/dev/null || { echo "manca zenity" >&2; exit 1; }
+  local rows=() id chosen=() todo=() sel
+  for id in $(all_ids); do
+    if is_installed "$id"; then
+      rows+=(TRUE "$id" "$(field "$id" 2)" "$(field "$id" 3)" "Già installato")
+    else
+      rows+=(FALSE "$id" "$(field "$id" 2)" "$(field "$id" 3)" "")
+    fi
+  done
+  if [[ -n "$PROVA" && -n "${FAMIGLIA_EXTRA_SCELTA:-}" ]]; then sel="$FAMIGLIA_EXTRA_SCELTA"   # prove: scelta già fatta
+  else
+  sel="$(zenity --list --checklist --title="$TITLE" --width=640 --height=560 \
+    --text="Spunta i programmi da aggiungere e premi «Installa».\nQuelli già installati sono spuntati e restano come sono." \
+    --ok-label="Installa" --cancel-label="Chiudi" \
+    --column="" --column="id" --column="Programma" --column="A cosa serve" --column="Stato" \
+    --hide-column=2 --print-column=2 --separator=" " "${rows[@]}" 2>/dev/null)" || exit 0
+  fi
+  read -ra chosen <<<"$sel"
+  # i già installati restano: spuntati o tolti, non si toccano
+  for id in "${chosen[@]}"; do known "$id" && ! is_installed "$id" && todo+=("$id"); done
+  if (( ${#todo[@]} == 0 )); then
+    zenity --info --title="$TITLE" --width=380 --text="Nessun programma nuovo scelto: non cambia nulla." 2>/dev/null
+    exit 0
+  fi
+  RESULTS="$(mktemp)"; trap 'rm -f "$RESULTS"' EXIT
+  run_install finestra "${todo[@]}" | zenity --progress --title="$TITLE" --width=440 \
+    --text="Preparo l'installazione…" --percentage=0 --auto-close --no-cancel 2>/dev/null
+  local msg
+  if msg="$(summary)"; then
+    zenity --info --title="$TITLE" --width=440 --text="$msg" 2>/dev/null
+  else
+    zenity --warning --title="$TITLE" --width=440 --text="$msg" 2>/dev/null
+  fi
+}
+
+case "${1:-}" in
+  --root) shift; root_main "$@" ;;
+  --stato)
+    for id in $(all_ids); do
+      is_installed "$id" && s=si || s=no
+      printf '%s\t%s\t%s\n' "$id" "$s" "$(field "$id" 2)"
+    done ;;
+  --installa)
+    shift
+    for id in "$@"; do known "$id" || { echo "programma sconosciuto: $id (validi: $(all_ids | tr '\n' ' '))" >&2; exit 2; }; done
+    (( $# )) || exit 0
+    RESULTS="$(mktemp)"; trap 'rm -f "$RESULTS"' EXIT
+    run_install terminale "$@"
+    summary ;;
+  "") gui ;;
+  *) echo "uso: $(basename "$0") [--installa ID… | --stato]" >&2; exit 2 ;;
+esac

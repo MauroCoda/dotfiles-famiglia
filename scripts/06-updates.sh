@@ -30,6 +30,10 @@ Unattended-Upgrade::Allowed-Origins {
 Unattended-Upgrade::Origins-Pattern {
         "origin=Google LLC,archive=stable";
         "origin=Tailscale";
+        // programmi extra con repo apt ufficiale (scripts/08-extra.sh), se installati
+        "site=downloads.claude.ai";
+        "site=updates.signal.org";
+        "site=packages.microsoft.com";
 };
 // file di configurazione modificati a mano: si tengono (nessuna domanda)
 Dpkg::Options {
@@ -59,7 +63,7 @@ EOF
   for t in apt-daily.timer apt-daily-upgrade.timer; do
     systemctl is-enabled "$t" >/dev/null 2>&1 || { sudo systemctl enable --now "$t"; ok "$t attivato"; }
   done
-  record OK "Aggiornamenti apt" "unattended-upgrades ogni giorno: sicurezza, aggiornamenti Ubuntu, Chrome, Tailscale; nessun riavvio automatico"
+  record OK "Aggiornamenti apt" "unattended-upgrades ogni giorno: sicurezza, aggiornamenti Ubuntu, Chrome, Tailscale, programmi extra con repo apt; nessun riavvio automatico"
 }
 
 configure_snap_updates() {

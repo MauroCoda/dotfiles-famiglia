@@ -20,6 +20,9 @@ foto, documenti.
 - **Aggiornamenti automatici e silenziosi** (sistema, snap, flatpak): nessuna richiesta, e nessun passaggio
   automatico alla versione successiva di Ubuntu (vedi sotto).
 - **Assistenza remota**: Tailscale + Desktop remoto di GNOME, accessibile solo via Tailscale.
+- **Programmi extra**, opzionali e nessuno di default: Spotify, Discord, Claude Desktop, Claude Code,
+  Steam, VLC, Telegram, Signal, Bitwarden, VS Code, OBS Studio, GIMP. Si scelgono con una finestra a
+  spunte alla fine del setup, e dopo dall'app **"Programmi extra"** nella griglia delle app.
 - Niente funzioni da esperto: niente angolo attivo, una sola scrivania, menu rapido di GNOME.
 
 ## Installazione
@@ -66,6 +69,7 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `REMOTE_ASSIST`, `RDP_ALLOW_LAN` | `yes`, `no` | |
 | `LOGIN_STYLE` | `famiglia` | `famiglia` · `default` |
 | `PREFLIGHT` | `yes` | `yes` · `always` · `no` |
+| `EXTRA_APPS` | `chiedi` | `chiedi` (finestra a spunte alla fine) · vuoto (nessuno) · elenco di id senza finestra, es. `"spotify discord"`: `spotify discord claude-desktop claude-code steam vlc telegram signal bitwarden vscode obs gimp` |
 
 ## Passare alla LTS successiva
 
@@ -100,9 +104,10 @@ scripts/04-look.sh       tema WhiteSur, leggibilità, dock, notch, sfondo, blocc
 scripts/05-login.sh      schermata di login (GDM) via dconf, con verifica e backup
 scripts/06-updates.sh    aggiornamenti automatici e silenziosi
 scripts/07-remote.sh     Tailscale, Desktop remoto di GNOME, firewall, famiglia-assistenza
+scripts/08-extra.sh      programmi extra opzionali: app "Programmi extra" e scelta alla fine del setup
 scripts/preflight-shell.sh  prova delle estensioni in una gnome-shell headless prima di attivarle
 scripts/restore-gdm.sh   ripristino del login di Ubuntu (anche da TTY)
-scripts/tools/           famiglia-assistenza, generatore degli sfondi
+scripts/tools/           famiglia-assistenza, famiglia-programmi-extra, generatore degli sfondi
 extensions/              Famiglia Tweaks (notch, animazioni), schermata di blocco, orologio del login, helper delle prove
 assets/                  sfondi e icone delle app web
 autoinstall/             autoinstall.yaml, firstboot.sh, check.sh
