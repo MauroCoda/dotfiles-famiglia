@@ -11,7 +11,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_user
 
 THEME="${THEME:-light}"
-GLASS="${GLASS:-auto}"
 NOTCH_MEDIA="${NOTCH_MEDIA:-yes}"
 WORKSPACES="${WORKSPACES:-dynamic}"
 NOTCH_SLIDERS="${NOTCH_SLIDERS:-yes}"
@@ -25,7 +24,7 @@ WINDOW_ANIMATION_MS="${WINDOW_ANIMATION_MS:-250}"
 MENU_ANIMATION_MS="${MENU_ANIMATION_MS:-200}"
 LOGIN_STYLE="${LOGIN_STYLE:-famiglia}"
 PREFLIGHT="${PREFLIGHT:-yes}"
-DOCK_FAVORITES="${DOCK_FAVORITES-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop famiglia-onedrive-foto.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
+DOCK_FAVORITES="${DOCK_FAVORITES-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-youtube.desktop famiglia-onedrive.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
 WALLPAPER_DIR="$HOME/.local/share/backgrounds/famiglia"
 
 SRC_DIR="$STATE_DIR/src"
@@ -49,12 +48,11 @@ PREFLIGHT_STAMP="$STATE_DIR/extensions.preflight-ok"
 SHELL_MAJOR="$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)"
 
 # Stili (Famiglia Tweaks, styles.js): light = Chiaro, dark = Scuro, oled = Scuro
-# con nero puro, glass = Chiaro con pannelli velati e sfocati (solo se il PC lo
-# regge: vedi GLASS). GTK_THEME = tema della shell; GTK3_THEME = tema delle app GTK3.
+# con nero puro. GTK_THEME = tema della shell; GTK3_THEME = tema delle app GTK3.
 case "$THEME" in
-  light|glass) GTK_THEME=WhiteSur-Light; ICON_THEME=WhiteSur-light; COLOR_SCHEME=default;     WS_COLOR=light ;;
+  light)      GTK_THEME=WhiteSur-Light; ICON_THEME=WhiteSur-light; COLOR_SCHEME=default;     WS_COLOR=light ;;
   dark|oled)   GTK_THEME=WhiteSur-Dark;  ICON_THEME=WhiteSur-dark;  COLOR_SCHEME=prefer-dark; WS_COLOR=dark ;;
-  *) err "THEME deve essere light, dark, oled o glass (è '$THEME')"; exit 1 ;;
+  *) err "THEME deve essere light, dark o oled (è '$THEME')"; exit 1 ;;
 esac
 OLED_GTK3=WhiteSur-Dark-OLED
 GTK3_THEME="$GTK_THEME"; [[ "$THEME" == oled ]] && GTK3_THEME="$OLED_GTK3"
@@ -403,8 +401,7 @@ custom-background-color true
 multi-monitor false
 disable-overview-on-startup true
 UDOCK
-  # fondo secondo lo stile scelto (THEME); Glass lo rimette Famiglia Tweaks
-  # quando lo stile è davvero attivo (serve la sfocatura)
+  # fondo secondo lo stile scelto (THEME)
   case "$THEME" in
     dark) dset $d/background-color "'$DOCK_COLOR_DARK'"; dset $d/background-opacity "$DOCK_OPACITY_DARK" ;;
     oled) dset $d/background-color "'#000000'"; dset $d/background-opacity 1.0 ;;
@@ -534,17 +531,15 @@ configure_tweaks() {
   dset $p/dock-color-dark "'$DOCK_COLOR_DARK'"
   dset $p/dock-opacity-light "'$DOCK_OPACITY_LIGHT'"
   dset $p/dock-opacity-dark "'$DOCK_OPACITY_DARK'"
-  # stile scelto (selettore nel menu rapido: Chiaro, Scuro, OLED, Glass) e regola
-  # per Glass: auto = solo con grafica accelerata e almeno 8 GB di RAM
+  # stile scelto (selettore nel menu rapido: Chiaro, Scuro, OLED)
   dset $p/style "'$THEME'"
-  case "$GLASS" in force) dset $p/glass-mode "'force'" ;; no) dset $p/glass-mode "'off'" ;; *) dset $p/glass-mode "'auto'" ;; esac
   if [[ -f "$HOME/.themes/$OLED_GTK3/gtk-3.0/gtk.css" ]]; then dset $p/gtk-theme-oled "'$OLED_GTK3'"; fi
   dset $p/theme-follow true
-  # chiavi del dock di prima (Dash2Dock), non più nello schema
-  local old; for old in dock-minimize-target dock-background-light dock-background-dark; do
+  # chiavi di prima (Dash2Dock, stile Glass), non più nello schema
+  local old; for old in dock-minimize-target dock-background-light dock-background-dark glass-mode dock-color-glass dock-opacity-glass; do
     [[ -n "$(dconf read "$p/$old")" ]] && dconf reset "$p/$old"
   done
-  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, musica=$NOTCH_MEDIA, volume/luminosità=$NOTCH_SLIDERS, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, widget sul desktop=$DESKTOP_WIDGETS, stile $THEME (selettore Chiaro/Scuro/OLED/Glass nel menu rapido, Glass=$GLASS)"
+  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, musica=$NOTCH_MEDIA, volume/luminosità=$NOTCH_SLIDERS, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, widget sul desktop=$DESKTOP_WIDGETS, stile $THEME (selettore Chiaro/Scuro/OLED nel menu rapido)"
 }
 
 # ---------- sfondi e schermata di blocco ----------
@@ -589,24 +584,39 @@ install_wallpaper_list() {
 
 # Schermata di blocco: estensione della repo lockscreen@dotfiles-famiglia (sfondo
 # sfocato e scurito, orologio grande in alto, campo password a pillola).
+# In File, tasto destro su un'immagine ▸ Script ▸ "Imposta come sfondo del blocco"
+# (scripts/tools/imposta-sfondo-blocco) la cambia senza sudo; l'immagine scelta
+# così (in $WALLPAPER_DIR/blocco/) resta anche rilanciando lo step, a meno che
+# LOCK_WALLPAPER non sia data esplicitamente.
+LOCK_SCRIPT="$HOME/.local/share/nautilus/scripts/Imposta come sfondo del blocco"
 configure_lockscreen() {
   local p=/org/gnome/shell/extensions/lockscreen-famiglia
   local bms=/org/gnome/shell/extensions/blur-my-shell/lockscreen/blur
   if [[ "$LOGIN_STYLE" != famiglia ]]; then
     disable_extension "$LOCK_UUID" "Schermata di blocco (Famiglia)"
+    [[ -e "$LOCK_SCRIPT" ]] && rm -f "$LOCK_SCRIPT" && ok "tolta la voce \"Imposta come sfondo del blocco\" da File"
     dreset $bms
     record SKIP "Schermata di blocco" "LOGIN_STYLE=$LOGIN_STYLE: quella di Ubuntu"
     return 0
   fi
   install_local_extension "$LOCK_UUID" "Schermata di blocco (Famiglia)" || return 0
-  local file
-  file="$(install_wallpaper "$(default_lock_wallpaper)")"
-  dset $p/background-file "'$file'"
+  local file cur what
+  cur="$(dconf read $p/background-file)"; cur="${cur#\'}"; cur="${cur%\'}"
+  if [[ -z "${LOCK_WALLPAPER:-}" && "$cur" == "$WALLPAPER_DIR/blocco/"* && -f "$cur" ]]; then
+    skip "sfondo del blocco scelto da File: lasciato ($(basename "$cur"))"
+    what="immagine scelta da File"
+  else
+    file="$(install_wallpaper "$(default_lock_wallpaper)")"
+    dset $p/background-file "'$file'"
+    what="$(default_lock_wallpaper)"
+  fi
+  install_user_file "$DOTFILES_DIR/scripts/tools/imposta-sfondo-blocco" "$LOCK_SCRIPT" 0755 \
+    "voce di File \"Imposta come sfondo del blocco\""
   # lo sfondo sfocato lo fa l'estensione: il componente di Blur my Shell va spento
   dset $bms false
   # blocco dopo 15 minuti di inattività (non 5: meno sblocchi per chi legge piano)
   gset org.gnome.desktop.session idle-delay "uint32 900"
-  record OK "Schermata di blocco" "$(default_lock_wallpaper) sfocato, orologio grande, password a pillola; schermo spento e blocco dopo 15 min"
+  record OK "Schermata di blocco" "$what sfocato (in File: tasto destro ▸ Script ▸ Imposta come sfondo del blocco), orologio grande, password a pillola; schermo spento e blocco dopo 15 min"
 }
 
 # ---------- attivazione, dopo la prova in headless ----------

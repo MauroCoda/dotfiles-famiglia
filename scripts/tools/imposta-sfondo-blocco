@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Imposta come sfondo del blocco — script di File (Nautilus): tasto destro su
+# un'immagine ▸ Script ▸ "Imposta come sfondo del blocco".
+#
+# Installato da scripts/04-look.sh in ~/.local/share/nautilus/scripts/ (il nome
+# del file è la voce del menu). Senza sudo: l'immagine si copia in
+# ~/.local/share/backgrounds/famiglia/blocco/ (così resta anche se l'originale
+# viene spostato o cancellato) e la chiave background-file dell'estensione
+# lockscreen@dotfiles-famiglia punta alla copia. La schermata di blocco la usa
+# dal prossimo blocco (Super+L). Lo schermo di accesso (GDM) non cambia: quello
+# è di sistema e lo rifà solo scripts/05-login.sh.
+#
+# Uso anche da terminale: imposta-sfondo-blocco FILE
+set -uo pipefail
+
+TITLE="Sfondo del blocco"
+SCHEMA=org.gnome.shell.extensions.lockscreen-famiglia
+SCHEMADIR="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/lockscreen@dotfiles-famiglia/schemas"
+DEST_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/famiglia/blocco"
+
+say() {   # say info|errore TESTO : finestra se c'è la sessione grafica, se no terminale
+  if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && command -v zenity >/dev/null && [[ -z "${FAMIGLIA_SFONDO_SENZA_FINESTRA:-}" ]]; then
+    if [[ "$1" == info ]]; then
+      notify-send -i preferences-desktop-wallpaper "$TITLE" "$2" 2>/dev/null ||
+        zenity --info --title="$TITLE" --width=380 --text="$2" 2>/dev/null
+    else
+      zenity --error --title="$TITLE" --width=380 --text="$2" 2>/dev/null
+    fi
+  else
+    echo "$2"
+  fi
+}
+
+# Il primo file scelto: da File (percorsi, uno per riga) o dagli argomenti
+src="${1:-}"
+if [[ -z "$src" && -n "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+  src="$(head -n1 <<<"$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS")"
+fi
+if [[ -z "$src" || ! -f "$src" ]]; then
+  say errore "Scegli un'immagine che sta sul computer (non in una cartella in rete), poi riprova."
+  exit 1
+fi
+
+mime="$(file --brief --mime-type -- "$src" 2>/dev/null)"
+case "$mime" in
+  image/jpeg|image/png|image/webp|image/bmp|image/tiff|image/gif) ;;
+  *) say errore "\"$(basename -- "$src")\" non è una foto o un'immagine che si può usare come sfondo."
+     exit 1 ;;
+esac
+
+if [[ ! -d "$SCHEMADIR" ]]; then
+  say errore "La schermata di blocco di Famiglia non è installata (scripts/04-look.sh)."
+  exit 1
+fi
+
+# Nome nuovo a ogni scelta: la shell tiene in memoria le immagini per percorso,
+# e con lo stesso nome mostrerebbe ancora quella vecchia. Le scelte precedenti
+# si cancellano (solo i file blocco-* di questa cartella).
+ext="${mime#image/}"; [[ "$ext" == jpeg ]] && ext=jpg
+mkdir -p "$DEST_DIR"
+dest="$DEST_DIR/blocco-$(date +%Y%m%d-%H%M%S).$ext"
+if ! install -m 0644 -- "$src" "$dest"; then
+  say errore "Non sono riuscito a copiare l'immagine."
+  exit 1
+fi
+gsettings --schemadir "$SCHEMADIR" set "$SCHEMA" background-file "$dest" || {
+  rm -f -- "$dest"; say errore "Non sono riuscito a cambiare lo sfondo del blocco."; exit 1; }
+find "$DEST_DIR" -maxdepth 1 -type f -name 'blocco-*' ! -path "$dest" -delete
+
+say info "Fatto: \"$(basename -- "$src")\" è lo sfondo della schermata di blocco."

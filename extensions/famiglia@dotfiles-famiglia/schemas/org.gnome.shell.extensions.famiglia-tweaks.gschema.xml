@@ -87,14 +87,9 @@
       <summary>Tema GTK3 con lo stile scuro (vuoto = non cambiare)</summary>
     </key>
     <key name="style" type="s">
-      <choices><choice value="light"/><choice value="dark"/><choice value="oled"/><choice value="glass"/></choices>
+      <choices><choice value="light"/><choice value="dark"/><choice value="oled"/></choices>
       <default>'light'</default>
-      <summary>Stile: light (Chiaro), dark (Scuro), oled (nero puro), glass (pannelli velati e sfocati); scelto dal selettore nel menu rapido</summary>
-    </key>
-    <key name="glass-mode" type="s">
-      <choices><choice value="auto"/><choice value="force"/><choice value="off"/></choices>
-      <default>'auto'</default>
-      <summary>Stile Glass: auto = offerto solo con grafica accelerata (non llvmpipe/software) e almeno 8 GB di RAM, controllato all'avvio dell'estensione; force = sempre; off = mai</summary>
+      <summary>Stile: light (Chiaro), dark (Scuro), oled (nero puro); scelto dal selettore nel menu rapido</summary>
     </key>
     <key name="gtk-theme-oled" type="s">
       <default>''</default>
@@ -107,14 +102,6 @@
     <key name="dock-opacity-oled" type="s">
       <default>'1.0'</default>
       <summary>Opacità del fondo del dock con lo stile OLED</summary>
-    </key>
-    <key name="dock-color-glass" type="s">
-      <default>'#ffffff'</default>
-      <summary>Fondo del dock con lo stile Glass (velo sopra la sfocatura)</summary>
-    </key>
-    <key name="dock-opacity-glass" type="s">
-      <default>'0.38'</default>
-      <summary>Opacità del velo del dock con lo stile Glass</summary>
     </key>
     <key name="desktop-widgets" type="b">
       <default>false</default>

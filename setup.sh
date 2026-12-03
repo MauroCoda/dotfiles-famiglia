@@ -25,12 +25,9 @@ DEFAULT_BROWSER="${DEFAULT_BROWSER:-chrome}"
 WEBAPPS="${WEBAPPS:-whatsapp facebook instagram youtube onedrive onedrive-foto}"
 
 # ---- aspetto (scripts/04-look.sh, 05-login.sh) ----
-# Stile: light (Chiaro, più leggibile: default) | dark (Scuro) | oled (nero puro) |
-# glass (pannelli velati e sfocati). Si cambia anche dopo, dal menu rapido ("Stile").
+# Stile: light (Chiaro, più leggibile: default) | dark (Scuro) | oled (nero puro).
+# Si cambia anche dopo, dal menu rapido ("Stile").
 THEME="${THEME:-light}"
-# Stile Glass: auto (offerto solo con grafica accelerata, non software/llvmpipe come
-# nelle VM, e almeno 8 GB di RAM) | force (sempre) | no (mai).
-GLASS="${GLASS:-auto}"
 # Testi più grandi del normale: fattore di scala del testo (1.0 = normale, 1.25 = +25%, 1.5 = +50%).
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 # Dimensione del puntatore del mouse in px (24 = normale, 32, 48 = grande, 64 = molto grande).
@@ -59,7 +56,7 @@ MENU_ANIMATION_MS="${MENU_ANIMATION_MS:-200}"
 # famiglia | default (quelle di Ubuntu).
 LOGIN_STYLE="${LOGIN_STYLE:-famiglia}"
 # Preferiti del dock, in ordine (nomi .desktop; le app non installate si saltano).
-DOCK_FAVORITES="${DOCK_FAVORITES:-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop famiglia-onedrive-foto.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
+DOCK_FAVORITES="${DOCK_FAVORITES:-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-youtube.desktop famiglia-onedrive.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
 
 # Scrivanie: dynamic (come GNOME: una nuova quando serve, quelle vuote spariscono) |
 # single (una sola: nessuna finestra "persa" su un'altra scrivania).
@@ -90,7 +87,7 @@ EXTRA_APPS="${EXTRA_APPS-chiedi}"
 PREFLIGHT="${PREFLIGHT:-yes}"
 # =======================================================
 
-export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME GLASS TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
+export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
 export WALLPAPER LOCK_WALLPAPER WORKSPACES NOTCH NOTCH_MEDIA NOTCH_SLIDERS DESKTOP_WIDGETS WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
 export DOCK_FAVORITES GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT EXTRA_APPS
 export DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

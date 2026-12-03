@@ -33,6 +33,29 @@ install_chrome() {
   record OK "Google Chrome" ".deb ufficiale + repo apt Google ($(dpkg-query -W -f='${Version}' google-chrome-stable))"
 }
 
+# Aspetto di Chrome per ogni profilo nuovo (nuovi utenti, o primo avvio): tema
+# "Classico" invece di GTK (extensions.theme.system_theme 0; 1 = GTK, 2 = Qt) e
+# modalità colore che segue il sistema (browser.theme.color_scheme2 0; 1 = chiara,
+# 2 = scura), così Chrome diventa scuro con lo stile Scuro/OLED. Chrome legge
+# initial_preferences accanto al suo eseguibile solo quando crea un profilo: chi
+# ha già usato Chrome tiene le sue scelte. Nessuna policy esiste per il tema, e
+# una policy lo bloccherebbe; il file non è del pacchetto, gli aggiornamenti non
+# lo toccano.
+configure_chrome_defaults() {
+  local dir
+  dir="$(dirname "$(readlink -f "$(command -v google-chrome-stable || command -v google-chrome)")")"
+  [[ -x "$dir/chrome" ]] || { record SKIP "Chrome: aspetto" "Chrome non trovato"; return 0; }
+  if install_file_if_changed "$dir/initial_preferences" 0644 <<'J'
+{
+  "extensions": {"theme": {"system_theme": 0}},
+  "browser": {"theme": {"color_scheme2": 0}}
+}
+J
+  then ok "Chrome: tema Classico e colori del sistema per i profili nuovi"
+  else skip "Chrome: preferenze iniziali già a posto"; fi
+  record OK "Chrome: aspetto" "profili nuovi: tema Classico, modalità colore del sistema ($dir/initial_preferences)"
+}
+
 # Firefox — lo snap di Mozilla che Ubuntu installa già; qui solo garantito.
 # Le traduzioni sono incluse nello snap e seguono la lingua del sistema.
 install_firefox() {
@@ -216,6 +239,7 @@ configure_browser() {
 }
 
 step "Google Chrome" install_chrome
+step "Chrome: aspetto" configure_chrome_defaults
 step "Firefox" install_firefox
 step "OnlyOffice" install_onlyoffice
 step "OnlyOffice predefinito" configure_office_defaults

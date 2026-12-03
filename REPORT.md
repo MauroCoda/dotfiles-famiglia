@@ -39,7 +39,7 @@ Provato il 2026-12-03 in una VM Ubuntu 26.04 (GNOME 50, Wayland, Hyper-V), con l
 
 | App | Fonte |
 |---|---|
-| Google Chrome | .deb ufficiale di Google; aggiunge il suo repo apt e si aggiorna da solo. **Browser predefinito** (`DEFAULT_BROWSER=chrome`, oppure `firefox`) |
+| Google Chrome | .deb ufficiale di Google; aggiunge il suo repo apt e si aggiorna da solo. **Browser predefinito** (`DEFAULT_BROWSER=chrome`, oppure `firefox`). Per i profili nuovi: tema **Classico** e modalità colore **del sistema** (`/opt/google/chrome/initial_preferences`) |
 | Firefox | snap ufficiale di Mozilla (quello di Ubuntu) |
 | OnlyOffice | snap ufficiale. È **predefinito** per i documenti Word, Excel, PowerPoint e OpenDocument |
 | Flatpak + Flathub | per installare altre app in futuro; si aggiornano da sole (step 06) |
@@ -65,16 +65,16 @@ OneDrive.
 
 | Voce | Valore |
 |---|---|
-| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. Stile da `THEME` e poi dal pulsante "Stile" del menu rapido (al posto di "Stile scuro"): Chiaro, Scuro, OLED, Glass. Accento **blu**. Il cambio vale subito per calendario, notifiche, menu rapido, widget, app GTK3 e fondo del dock; le app GTK4 già aperte prendono il nero OLED alla riapertura |
+| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. Stile da `THEME` e poi dal pulsante "Stile" del menu rapido (al posto di "Stile scuro"): Chiaro, Scuro, OLED. Accento **blu**. Il cambio vale subito per calendario, notifiche, menu rapido, widget, app GTK3 e fondo del dock; le app GTK4 già aperte prendono il nero OLED alla riapertura |
 | Font | Inter 11 (`fonts-inter` di Ubuntu) |
 | Leggibilità | testo ×1.25 (`TEXT_SCALE`), puntatore 48 px (`CURSOR_SIZE`), icone grandi in File e sulla scrivania, doppio clic a 600 ms |
 | Semplicità | niente angolo attivo, una sola scrivania fissa, si parte dal desktop e non dalla panoramica. Menu rapido: quello di GNOME, senza aggiunte. App da esperto installate come dipendenze (ImageMagick) nascoste dalla griglia |
 | Dock | **Ubuntu Dock** (dal 2026-12-03, al posto di Dash2Dock Animated) in basso e staccato dai bordi, icone fisse da 40 px (`DOCK_ICON_SIZE=40`), senza ingrandimento, cestino, si nasconde quando una finestra lo copre. Fondo bianco velato col chiaro, grafite velato con lo scuro |
-| Ordine del dock | Chrome, Firefox, WhatsApp, Facebook, Instagram, YouTube, OneDrive, Calendario, OnlyOffice, File, Impostazioni, poi cestino e griglia delle app |
+| Ordine del dock | Chrome, Firefox, WhatsApp, YouTube, OneDrive, Calendario, OnlyOffice, File, Impostazioni, poi cestino e griglia delle app. Facebook, Instagram e Foto OneDrive restano nella griglia delle app |
 | Notch | estensione della repo **Famiglia Tweaks**: isola nera al centro della barra con meteo, data e ora. Al passaggio del mouse si allarga (giorno, ora grande, meteo di **Lugano** con minima, massima e descrizione). Clic = calendario |
 | Animazioni | morbide e sobrie: finestre 250 ms, menu 200 ms (`WINDOW_ANIMATION_MS`, `MENU_ANIMATION_MS`) |
 | Sfondo | `lago.jpg` col tema chiaro, `notte.jpg` con quello scuro; gli altri sono in Impostazioni ▸ Aspetto |
-| Blocco | estensione della repo: sfondo sfocato, orologio grande, campo password a pillola. Schermo spento e blocco dopo 15 minuti |
+| Blocco | estensione della repo: sfondo sfocato, orologio grande, campo password a pillola. Schermo spento e blocco dopo 15 minuti. In File, tasto destro su un'immagine ▸ Script ▸ "Imposta come sfondo del blocco" (senza sudo) |
 
 Estensioni attive (6): User Themes, Ubuntu Dock (di sistema), Blur my Shell, Just Perfection,
 `famiglia@dotfiles-famiglia`, `lockscreen@dotfiles-famiglia`. Quelle di extensions.gnome.org sono
@@ -117,6 +117,9 @@ Verifica: `apt-config dump` e `unattended-upgrade --dry-run` confermano le origi
 Strumento `scripts/tools/famiglia-programmi-extra`, installato in `/usr/local/lib/famiglia/`, di
 proprietà di root: così pkexec lo può lanciare senza che un utente lo possa modificare. Nella griglia
 delle app c'è "Programmi extra" (`/usr/local/share/applications/famiglia-programmi-extra.desktop`).
+Nessuna installazione può fermarsi a fare domande: parte di root senza terminale (`setsid`), stdin da
+`/dev/null`, apt/dpkg/debconf non interattivi e 30 minuti al massimo per programma (vedi la modifica
+"Programmi extra senza blocchi").
 
 **La finestra.** `zenity --list --checklist` con nome, a cosa serve e stato.
 - Quelli già installati, da qualunque fonte (snap, apt o flatpak), sono spuntati e marcati "Già
@@ -950,6 +953,108 @@ README.
 **Nella sessione:** applicato. `dynamic-workspaces` era già `true`, mentre `num-workspaces` (1) e
 `workspace-popup` (false) sono tornati al default; mutter li legge al volo. Il secondo giro dello
 step non cambia nulla.
+
+## Modifica del 2026-12-03: via Glass, dock più corto, Chrome Classico, Programmi extra senza blocchi, sfondo del blocco da File
+
+### 1. Stile Glass tolto
+
+Restano **Chiaro, Scuro, OLED**.
+
+- `styles.js` riscritto senza Glass: niente controllo di grafica e RAM, niente sfocature, niente
+  cambio dell'offscreen redirect dei menu. Selettore, nero OLED, `gtk-dark.css` per GTK4 e legame
+  con lo "Stile scuro" di GNOME restano come prima.
+- Tolti: classe `.famiglia-glass` e regole CSS, classe e sfocatura dei widget, chiavi `glass-mode`,
+  `dock-color-glass`, `dock-opacity-glass`, scelta `glass` di `style`, opzione `GLASS` del setup,
+  `THEME=glass`, sezione "Stile Glass" del README. Famiglia Tweaks versione 11.
+- **Chi aveva Glass:** un valore `glass` rimasto in dconf vale Chiaro (o Scuro, se lo stile scuro di
+  GNOME è attivo). Lo step 04 cancella le tre chiavi vecchie.
+
+### 2. Dock
+
+Preferiti: Chrome, Firefox, WhatsApp, YouTube, OneDrive, Calendario, OnlyOffice, File, Impostazioni.
+Facebook, Instagram e Foto OneDrive escono dal dock (`DOCK_FAVORITES` in `setup.sh` e 04) ma restano
+installate e si trovano nella griglia delle app (`WEBAPPS` non cambia).
+
+### 3. Chrome: tema Classico e colori del sistema
+
+Nuovo step "Chrome: aspetto" in 02.
+- **Dove:** `initial_preferences` accanto all'eseguibile di Chrome (`/opt/google/chrome/`).
+  Chrome lo legge quando crea un profilo: vale per ogni utente nuovo e per chi apre Chrome la prima
+  volta. Chi l'ha già usato tiene le sue scelte.
+- **Cosa:** `extensions.theme.system_theme` 0 = Classico (1 = GTK, 2 = Qt) e
+  `browser.theme.color_scheme2` 0 = segue il sistema. Nomi presi dal binario di Chrome 158.
+- **Perché non una policy:** non esiste una policy per il tema, e una policy bloccherebbe la scelta.
+- Il file non appartiene al pacchetto (`dpkg -S` non lo trova): gli aggiornamenti di Chrome non lo
+  toccano.
+
+**Prove** (copia di Chrome nello scratchpad con il file accanto, shell headless in stile scuro):
+- profilo nuovo creato con `system_theme 0` e `color_scheme2 0`;
+- finestra con schede e barra di Chrome (Classico, non GTK), scura perché il sistema è scuro;
+- la finestra "Termini di servizio aggiuntivi" del primo avvio compare anche senza il file: è di
+  Chrome, non di questa modifica.
+
+### 4. Programmi extra: l'installazione di Discord si sospendeva
+
+**Causa.** La parte di root ereditava il terminale. apt/dpkg (domanda sui conffile, apt-listchanges,
+debconf) possono leggere da lì; se il processo non è nel gruppo in primo piano del terminale, il
+kernel lo ferma (SIGTTIN, stato `T`) e resta fermo per sempre.
+
+**Correzione** in `famiglia-programmi-extra`:
+- la parte di root si rilancia con `setsid` (sessione propria, nessun terminale) e stdin da
+  `/dev/null`: una lettura dal terminale fallisce subito invece di fermare il processo;
+- `DEBIAN_FRONTEND=noninteractive`, `DEBCONF_NONINTERACTIVE_SEEN=true`,
+  `APT_LISTCHANGES_FRONTEND=none`, `NEEDRESTART_MODE=a`, `UCF_FORCE_CONFFOLD=1`;
+- apt con `--force-confdef --force-confold` (conffile: si tiene quello presente) e
+  `DPkg::Lock::Timeout=600` (aspetta gli aggiornamenti automatici invece di fallire);
+- snap e flatpak (`--noninteractive`) con stdin da `/dev/null`;
+- ogni programma gira in un processo a parte (`--root-uno`) con `timeout` di 30 minuti
+  (`FAMIGLIA_EXTRA_TIMEOUT`): oltre, è "NON installato" con la riga nel log, non un'attesa infinita;
+- Claude Code: l'installer si scarica e gira con `setsid`, stdin vuoto e lo stesso tempo massimo
+  (prima era `curl | bash`).
+
+**Prove** (senza root):
+- lettura da `/dev/tty` in una sessione `setsid`: errore immediato, nessun blocco;
+- stdin `/dev/null`: `read` finisce subito;
+- `timeout`: esce con 124;
+- `apt-get -s install` accetta tutte le opzioni;
+- `--root-uno` senza root: rifiutato (uscita 2);
+- simulazione completa (`FAMIGLIA_EXTRA_PROVA`) con un errore: riepilogo corretto.
+- **Non provato:** un'installazione vera (serve root).
+
+### 5. "Imposta come sfondo del blocco" in File
+
+Script di Nautilus `scripts/tools/imposta-sfondo-blocco`, installato dallo step "Schermata di blocco"
+come `~/.local/share/nautilus/scripts/Imposta come sfondo del blocco`.
+- **Uso:** tasto destro su un'immagine ▸ **Script** ▸ "Imposta come sfondo del blocco". Nautilus
+  mette gli script in quel sottomenu.
+- **Cosa fa, senza sudo:**
+  - copia l'immagine in `~/.local/share/backgrounds/famiglia/blocco/` con un nome nuovo ogni volta,
+    perché la shell tiene in memoria le immagini per percorso; le copie precedenti si cancellano;
+  - scrive `background-file` dell'estensione del blocco;
+  - mostra una notifica.
+- **Quando si vede:** dal blocco successivo (Super+L), senza uscire dalla sessione.
+- **Errori:** file che non è un'immagine (jpg, png, webp, bmp, tiff, gif) o non locale: messaggio
+  in italiano, niente cambia.
+- **Rilanciando lo step 04:** un'immagine scelta così resta; vince solo `LOCK_WALLPAPER` data
+  esplicitamente. Con `LOGIN_STYLE=default` la voce viene tolta.
+- **Login (GDM):** non cambia, perché è di sistema e serve root (`05-login.sh`).
+
+**Prove** (shell headless, dati in una cartella temporanea):
+- un file di testo è rifiutato (uscita 1);
+- `alba.jpg`, poi blocco: sfondo alba;
+- `notte.jpg`, poi un nuovo blocco nella stessa sessione: sfondo notte, rimasta una sola copia.
+- Per lo scatto a schermo bloccato serve togliere nella prova la dissolvenza al nero di GNOME
+  (`_shortLightbox`); D-Bus ed Eval non funzionano a schermo bloccato.
+
+### Applicato in questa sessione
+
+- Step 04 "Famiglia Tweaks", "Schermata di blocco" e "Dock: preferiti" (con `THEME=oled`, lo stile in
+  uso): chiave `glass-mode` cancellata, preferiti nel nuovo ordine, voce di File installata. Il
+  secondo giro non cambia nulla.
+- Lo step ha messo lo sfondo di default per OLED (notte) al posto di `lago.jpg`: rimesso a mano
+  `lago.jpg`.
+- Famiglia Tweaks 11 è installata e parte al prossimo accesso.
+- Chrome e Programmi extra richiedono root: `./setup.sh 02 08`.
 
 ## Cosa non è stato provato
 

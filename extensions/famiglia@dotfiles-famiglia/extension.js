@@ -8,8 +8,8 @@
 //   islands-panel      barra in alto a isole con la notch (data, ora, meteo)
 //   shell-animations   curve e durate uniformi per panoramica, griglia app, Alt+Tab
 //   panel-battery      batteria con percentuale nella barra (solo portatili)
-//   theme-follow       stili Chiaro/Scuro/OLED/Glass (selettore nel menu rapido, styles.js):
-//                      tema della shell, tema GTK3, fondo del dock, nero e sfocature
+//   theme-follow       stili Chiaro/Scuro/OLED (selettore nel menu rapido, styles.js):
+//                      tema della shell, tema GTK3, fondo del dock, nero OLED
 //   desktop-widgets    widget sul desktop: orologio, meteo, calendario del mese
 
 import Clutter from 'gi://Clutter';

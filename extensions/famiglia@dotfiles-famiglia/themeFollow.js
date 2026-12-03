@@ -1,4 +1,4 @@
-// Aspetto che segue lo stile scelto (Chiaro, Scuro, OLED, Glass: styles.js, che
+// Aspetto che segue lo stile scelto (Chiaro, Scuro, OLED: styles.js, che
 // tiene allineato anche "Stile scuro" di GNOME, color-scheme).
 //
 // Lo stile scuro di GNOME cambia da solo le app libadwaita (File, Impostazioni),
@@ -7,8 +7,8 @@
 //   - tema GTK3 (org.gnome.desktop.interface gtk-theme): app più vecchie;
 //   - fondo del dock (Ubuntu Dock: background-color e background-opacity).
 // A ogni cambio di stile qui si scrive il valore di ciascuna, preso dallo schema
-// di Famiglia Tweaks (*-light / *-dark / *-oled / *-glass; vuoto = non toccare;
-// una chiave che non c'è per OLED vale come scura, per Glass come chiara). Shell, app GTK3 e dock si aggiornano subito, senza uscire dalla sessione.
+// di Famiglia Tweaks (*-light / *-dark / *-oled; vuoto = non toccare;
+// una chiave che non c'è per OLED vale come scura). Shell, app GTK3 e dock si aggiornano subito, senza uscire dalla sessione.
 // Un tema che non è installato non viene impostato (meglio chiaro che rotto).
 
 import GLib from 'gi://GLib';
@@ -54,14 +54,14 @@ const TARGETS = [
         name: 'colore del dock',
         settings: self => self._systemSettings(DOCK_SCHEMA),
         key: 'background-color', light: 'dock-color-light', dark: 'dock-color-dark',
-        oled: 'dock-color-oled', glass: 'dock-color-glass', type: 's',
+        oled: 'dock-color-oled', type: 's',
         valid: v => /^#[0-9a-fA-F]{6}$/.test(v.unpack()),
     },
     {
         name: 'opacità del dock',
         settings: self => self._systemSettings(DOCK_SCHEMA),
         key: 'background-opacity', light: 'dock-opacity-light', dark: 'dock-opacity-dark',
-        oled: 'dock-opacity-oled', glass: 'dock-opacity-glass', type: 'd',
+        oled: 'dock-opacity-oled', type: 'd',
         valid: v => v.unpack() >= 0 && v.unpack() <= 1,
     },
 ];
@@ -75,7 +75,7 @@ export class ThemeFollow {
         this._ext = new Map();
         this._iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         for (const t of TARGETS) {
-            for (const k of [t.light, t.dark, t.oled, t.glass].filter(Boolean))
+            for (const k of [t.light, t.dark, t.oled].filter(Boolean))
                 this._settings.connectObject(`changed::${k}`, () => this._sync(), this);
         }
         // lo stile: selettore nel menu rapido, classi CSS, sfocatura; a ogni
@@ -136,7 +136,7 @@ export class ThemeFollow {
     }
 
     _apply(t, style) {
-        // chiave dello stile; se manca o è vuota, quella scura (OLED) o chiara (Glass)
+        // chiave dello stile; se manca o è vuota, quella scura (OLED)
         const base = style === 'oled' || style === 'dark' ? t.dark : t.light;
         const text = (t[style] && this._settings.get_string(t[style])) || this._settings.get_string(base);
         if (!text)

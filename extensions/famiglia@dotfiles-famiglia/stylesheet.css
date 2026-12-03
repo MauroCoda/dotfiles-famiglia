@@ -583,53 +583,5 @@
 .famiglia-widget-oled .famiglia-widget-desc { color: #b4b4b4; }
 .famiglia-widget-oled .famiglia-widget-today { background-color: #0a84ff; }
 
-/* ==== Stile Glass (styles.js: classe .famiglia-glass su Main.uiGroup) ====
-   Sopra il tema WhiteSur chiaro: pannelli velati (bianco al 55-65%) sopra la
-   sfocatura di ciò che sta dietro (Shell.BlurEffect, messa da styles.js su
-   calendario, menu rapido, widget e fondo del dock). Il velo è abbastanza
-   coprente da tenere il testo scuro leggibile anche su sfondi neri (fondo
-   risultante almeno grigio chiaro: contrasto del testo #1d1d1f sopra 6:1). */
-.famiglia-glass .popup-menu-content.datemenu-popover,
-.famiglia-glass .popup-menu-content.quick-settings {
-  background-color: rgba(246, 246, 248, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: none;
-  color: #1d1d1f;
-}
-.famiglia-glass .quick-toggle,
-.famiglia-glass .quick-toggle-has-menu .quick-toggle-menu-button,
-.famiglia-glass .quick-settings .icon-button,
-.famiglia-glass .events-button,
-.famiglia-glass .world-clocks-button,
-.famiglia-glass .weather-button,
-.famiglia-glass .datemenu-popover .message {
-  background-color: rgba(255, 255, 255, 0.55) !important;
-  color: #1d1d1f;
-}
-.famiglia-glass .quick-toggle:hover,
-.famiglia-glass .quick-toggle-has-menu .quick-toggle-menu-button:hover,
-.famiglia-glass .quick-settings .icon-button:hover,
-.famiglia-glass .events-button:hover,
-.famiglia-glass .world-clocks-button:hover,
-.famiglia-glass .weather-button:hover {
-  background-color: rgba(255, 255, 255, 0.78) !important;
-}
-.famiglia-glass .quick-toggle:checked,
-.famiglia-glass .quick-toggle-has-menu .quick-toggle-menu-button:checked {
-  background-color: #0a84ff !important;
-  color: #ffffff;
-}
-.famiglia-glass .quick-toggle-menu {
-  background-color: rgba(255, 255, 255, 0.7) !important;
-}
-.famiglia-glass #dashtodockContainer.bottom #dash .dash-background {
-  border: 1px solid rgba(255, 255, 255, 0.5);
-}
-.famiglia-widget.famiglia-widget-glass {
-  background-color: rgba(246, 246, 248, 0.58);
-  color: #1d1d1f;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-}
-
 /* orologio: solo l'ora (la data è nel calendario), scheda più bassa */
 .famiglia-widget-clock { padding-top: 8px; padding-bottom: 8px; }

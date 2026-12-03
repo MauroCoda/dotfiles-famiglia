@@ -14,12 +14,18 @@
 #                                            (si/no), nome
 #   famiglia-programmi-extra --root ID…      (interno) la parte che serve root,
 #                                            lanciata con sudo o pkexec
+#   famiglia-programmi-extra --root-uno ID   (interno) un solo programma, da --root
 #
 # Ogni programma dalla fonte ufficiale più affidabile:
 #   snap con editore verificato (**), Flathub pubblicato dal progetto stesso,
 #   repo apt ufficiale (si aggiorna da solo: vedi 06-updates.sh), .deb ufficiale.
 # Già installato (da qualunque fonte) = spuntato e lasciato com'è: niente viene
 # mai disinstallato né installato due volte.
+#
+# Nessuna installazione può fermarsi ad aspettare una risposta: la parte di root
+# gira in una sessione propria senza terminale (setsid) con stdin da /dev/null,
+# apt/dpkg/debconf non interattivi (conffile: si tiene quello già presente), e ogni
+# programma ha un tempo massimo (FAMIGLIA_EXTRA_TIMEOUT, 1800 s): oltre, è un errore.
 #
 # Prove: FAMIGLIA_EXTRA_PROVA=1 non installa nulla, simula (stato da
 # FAMIGLIA_EXTRA_INSTALLATI="id id", errore per gli id in FAMIGLIA_EXTRA_ERRORE,
@@ -79,13 +85,21 @@ add_apt_repo() {   # add_apt_repo nome url-chiave corpo-deb822
   grep -q -- '-----BEGIN PGP' "$tmp" && { gpg --batch --yes --dearmor -o "$tmp.gpg" "$tmp" && mv "$tmp.gpg" "$tmp"; }
   install -D -m 0644 "$tmp" "/etc/apt/keyrings/$name.gpg"; rm -f "$tmp"
   printf '%s\nSigned-By: /etc/apt/keyrings/%s.gpg\n' "$body" "$name" > "/etc/apt/sources.list.d/$name.sources"
-  apt-get update -qq
+  apt_update
 }
 
-apt_get() { DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$@"; }
+# Mai domande: debconf con le risposte predefinite, dpkg tiene i conffile già
+# presenti (o mette quelli nuovi se non ce n'erano), niente apt-listchanges né
+# needrestart interattivi, attesa del lock di apt invece di fallire subito.
+export DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true \
+  APT_LISTCHANGES_FRONTEND=none NEEDRESTART_MODE=a NEEDRESTART_SUSPEND=1 UCF_FORCE_CONFFOLD=1
+APT_OPTS=(-y -qq -o DPkg::Lock::Timeout=600
+  -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+apt_update() { apt-get update -qq -o DPkg::Lock::Timeout=600 </dev/null; }
+apt_get() { apt-get install "${APT_OPTS[@]}" --no-install-recommends "$@" </dev/null; }
 
 ensure_flathub() {
-  command -v flatpak >/dev/null || { apt-get update -qq; apt_get flatpak; } || return 1
+  command -v flatpak >/dev/null || { apt_update; apt_get flatpak; } || return 1
   flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 }
 
@@ -94,9 +108,9 @@ install_root() {   # install_root ID : installa davvero (già da root)
   src="$(field "$id" 4)"
   case "$src" in
     snap:*)
-      snap install "${src#snap:}" ;;
+      snap install "${src#snap:}" </dev/null ;;
     flathub:*)
-      ensure_flathub && flatpak install --system -y --noninteractive flathub "${src#flathub:}" ;;
+      ensure_flathub && flatpak install --system -y --noninteractive flathub "${src#flathub:}" </dev/null ;;
     deb-discord)
       # .deb ufficiale di discord.com (nessun repo apt; snap e flatpak sono della community)
       url="$(curl -fsSIL -o /dev/null -w '%{url_effective}' 'https://discord.com/api/download?platform=linux&format=deb')" || return 1
@@ -104,7 +118,7 @@ install_root() {   # install_root ID : installa davvero (già da root)
       echo "Discord $ver da $url"
       tmp="$(mktemp -d)"; chmod 755 "$tmp"
       curl -fL --retry 3 -sS -o "$tmp/discord.deb" "$url" && chmod 644 "$tmp/discord.deb" &&
-        apt-get update -qq && apt_get "$tmp/discord.deb"
+        apt_update && apt_get "$tmp/discord.deb"
       local rc=$?; rm -rf "$tmp"; return $rc ;;
     apt-claude)
       # repo apt ufficiale di Anthropic (come la repo di riferimento); se c'è già il
@@ -128,6 +142,7 @@ Architectures: amd64' && apt_get signal-desktop ;;
     apt-vscode)
       # il pacchetto chiederebbe di aggiungere un suo vscode.list: il repo è già qui
       echo 'code code/add-microsoft-repo boolean false' | debconf-set-selections
+      # in più dpkg non lo chiede mai: senza terminale vale la risposta qui sopra
       add_apt_repo vscode https://packages.microsoft.com/keys/microsoft.asc \
 'Types: deb
 URIs: https://packages.microsoft.com/repos/code
@@ -140,7 +155,13 @@ Architectures: amd64 arm64' && apt_get code ;;
 
 root_main() {
   [[ -n "$PROVA" || $EUID -eq 0 ]] || { echo "serve root" >&2; exit 1; }
-  local id
+  # una sessione propria, senza terminale: nessun comando può leggerlo (e venire
+  # fermato, stato T, se il terminale è di un altro gruppo di processi)
+  if [[ -z "$PROVA" && -z "${FAMIGLIA_EXTRA_SESSIONE:-}" ]]; then
+    FAMIGLIA_EXTRA_SESSIONE=1 exec setsid -w "$SELF" --root "$@" </dev/null
+  fi
+  exec </dev/null
+  local id rc
   [[ -n "$PROVA" ]] && LOG=/dev/null
   echo "==== $(date '+%F %T') installo: $*" >> "$LOG"
   for id in "$@"; do
@@ -153,7 +174,10 @@ root_main() {
       continue
     fi
     echo "---- $id" >> "$LOG"
-    if install_root "$id" >> "$LOG" 2>&1 && is_installed "$id"; then
+    timeout --kill-after=60 "${FAMIGLIA_EXTRA_TIMEOUT:-1800}" "$SELF" --root-uno "$id" >> "$LOG" 2>&1 </dev/null
+    rc=$?
+    (( rc == 124 || rc == 137 )) && echo "tempo scaduto (${FAMIGLIA_EXTRA_TIMEOUT:-1800} s): fermato" >> "$LOG"
+    if (( rc == 0 )) && is_installed "$id"; then
       echo "RISULTATO $id ok"
     else
       echo "RISULTATO $id errore"
@@ -166,7 +190,12 @@ root_main() {
 # =====================================================================
 install_claude_code() {   # installer nativo ufficiale, in ~/.local/bin (niente root)
   [[ -n "$PROVA" ]] && { sleep 1; return 0; }
-  curl -fsSL https://claude.ai/install.sh | bash
+  local tmp rc
+  tmp="$(mktemp)"
+  curl -fsSL https://claude.ai/install.sh -o "$tmp" || { rm -f "$tmp"; return 1; }
+  # come la parte di root: senza terminale, stdin vuoto, tempo massimo
+  timeout --kill-after=60 "${FAMIGLIA_EXTRA_TIMEOUT:-1800}" setsid -w bash "$tmp" </dev/null
+  rc=$?; rm -f "$tmp"; return $rc
 }
 
 # Discord dal .deb chiede a ogni nuova versione di scaricarne un altro .deb e
@@ -291,6 +320,7 @@ gui() {
 
 case "${1:-}" in
   --root) shift; root_main "$@" ;;
+  --root-uno) [[ $EUID -eq 0 ]] && known "${2:-}" || exit 2; install_root "$2" ;;
   --stato)
     for id in $(all_ids); do
       is_installed "$id" && s=si || s=no
