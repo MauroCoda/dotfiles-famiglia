@@ -575,9 +575,11 @@ scritti nell'estensione della repo (`desktopWidgets.js`).
 Dettagli:
 - Testi dalla lingua della sessione. La settimana parte dal giorno indicato dal sistema (lunedì).
 - **Chiari o scuri** secondo "Stile scuro": classe CSS cambiata al volo su `color-scheme`.
-- Stanno sopra lo sfondo e sotto finestre e icone del desktop: non ricevono clic e **non coprono
-  le icone**, che stanno in una finestra sopra. Con i widget, le icone del desktop (DING) partono
+- Stanno sopra lo sfondo e sotto finestre e icone del desktop: non ricevono clic e non coprono le
+  icone, che stanno in una finestra sopra. Con i widget, le icone del desktop (DING) partono
   dall'angolo in alto a sinistra (`start-corner 'top-left'`; prima era in alto a destra).
+  *Superato dalla modifica successiva (widget spostabili, sopra le icone, a sinistra della loro
+  colonna).*
 
 **Prova** nella shell isolata in italiano, screenshot in chiaro e in scuro:
 - "13:57", "Giovedì 3 dicembre";
@@ -623,6 +625,53 @@ non cambiano. Come riattivare il passaggio: README.
 - `Prompt=never`: già attivo.
 - **Servono root:** `./setup.sh 02 05`, per `gnome-sushi` (e il Calendario, se non era ancora
   installato) e per i cursori del login.
+
+## Modifica del 2026-12-03: widget spostabili, menu col tasto destro, posto accanto alle icone
+
+**Cosa fanno ora i widget** (`desktopWidgets.js`, Famiglia Tweaks versione 6):
+- **Si spostano col mouse:** si trascinano con il tasto sinistro e al rilascio si agganciano a una
+  griglia invisibile di 24 px.
+- **La posizione di ciascuno è salvata** nella nuova chiave `desktop-widgets-layout` (JSON, px
+  logici dall'area di lavoro del monitor principale) e resta dopo logout e riavvio. Se la
+  risoluzione cambia, i widget restano dentro lo schermo.
+- **Tasto destro su un widget:**
+  - "Ripristina posizione": torna al posto predefinito;
+  - "Nascondi";
+  - "Mostra i widget nascosti", che compare solo se ce n'è uno nascosto.
+  - Se si nascondono tutti: `gsettings reset org.gnome.shell.extensions.famiglia-tweaks
+    desktop-widgets-layout` con lo schema dell'estensione, oppure ripristinarli da un altro widget
+    prima di nasconderlo.
+- **Posto predefinito:** in alto a destra, uno sotto l'altro, **a sinistra della colonna di icone
+  del desktop**. La larghezza della colonna dipende dalla dimensione delle icone di DING.
+  - DING torna a partire dall'angolo in alto a destra (`start-corner 'top-right'`, impostato
+    esplicitamente: il default di DING è in basso a destra).
+  - Annullata la scelta di prima, che spostava le icone a sinistra.
+
+**Livello.** Prima i widget stavano nel gruppo dello sfondo, sotto la finestra trasparente delle
+icone di DING, che si prendeva tutti i clic (anche il tasto destro apriva il menu del desktop).
+- Ora stanno nel gruppo delle finestre, **subito sopra la finestra di DING e sotto tutte le altre
+  finestre**. Ricevono il mouse e non coprono mai le app.
+- DING su Wayland non dà il tipo "desktop" alla sua finestra e la toglie da
+  `global.get_window_actors()`. La si riconosce dal segno `customJS_ding._keepAtBottom` tra i
+  figli di `global.window_group`; il livello si rimette al suo posto a ogni `restacked`.
+
+**Prove** nella shell isolata in italiano, con DING attivo e mouse virtuale:
+- **posizione predefinita**: i tre widget a sinistra dell'icona Home, senza coprirla; livello
+  sopra DING;
+- **trascinamento** dell'orologio: posizione salvata `{"clock":{"x":912,"y":336}}`, multipli
+  di 24;
+- **tasto destro** sul meteo: menu "Ripristina posizione / Nascondi"; "Nascondi" salva
+  `hidden: true`;
+- **nuova shell con quelle impostazioni** (come dopo un riavvio):
+  - orologio dove era stato lasciato e meteo nascosto;
+  - "Mostra i widget nascosti" lo rimette;
+  - "Ripristina posizione" riporta l'orologio in colonna;
+- **"Stile scuro"**: schede scure subito;
+- **prova completa delle estensioni**: superata. Secondo giro dello step: nessuna modifica.
+
+**Nella sessione:** impostazioni applicate e icone del desktop di nuovo dall'alto a destra. I
+widget nuovi, spostabili, **si vedono dal prossimo accesso**, perché la shell in esecuzione non
+ricarica il codice delle estensioni.
 
 ## Cosa non è stato provato
 

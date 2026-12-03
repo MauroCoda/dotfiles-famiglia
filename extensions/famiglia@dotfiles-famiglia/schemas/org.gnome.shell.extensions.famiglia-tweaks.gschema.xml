@@ -90,6 +90,10 @@
       <default>false</default>
       <summary>Widget sul desktop in alto a destra (orologio grande, meteo di weather-location, calendario del mese), chiari o scuri secondo lo stile</summary>
     </key>
+    <key name="desktop-widgets-layout" type="s">
+      <default>'{}'</default>
+      <summary>Posizione e visibilità dei widget sul desktop, JSON {"clock": {"x": 0, "y": 0, "hidden": false}, ...} in px logici dall'area di lavoro del monitor principale; widget assente = posizione predefinita (in alto a destra, a sinistra delle icone)</summary>
+    </key>
     <key name="dock-color-light" type="s">
       <default>''</default>
       <summary>Colore del fondo del dock (Ubuntu Dock) con lo stile chiaro, es. '#ffffff' (vuoto = non cambiare)</summary>

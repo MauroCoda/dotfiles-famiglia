@@ -5,5 +5,5 @@
   "shell-version": ["50"],
   "settings-schema": "org.gnome.shell.extensions.famiglia-tweaks",
   "url": "https://github.com/MauroCoda/dotfiles-famiglia",
-  "version": 5
+  "version": 6
 }

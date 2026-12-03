@@ -443,12 +443,10 @@ configure_tweaks() {
   fi
   dset $p/shell-animations true
   dset $p/islands-panel "$(gv_bool "$NOTCH")"
-  # widget sul desktop in alto a destra; le icone del desktop (DING) partono
-  # allora dall'angolo in alto a sinistra, così non finiscono dietro i widget
+  # widget sul desktop in alto a destra, a sinistra della colonna di icone del
+  # desktop: le icone (DING) partono dall'angolo in alto a destra
   dset $p/desktop-widgets "$(gv_bool "$DESKTOP_WIDGETS")"
-  if [[ "$DESKTOP_WIDGETS" == yes ]]; then
-    dset /org/gnome/shell/extensions/ding/start-corner "'top-left'"
-  fi
+  dset /org/gnome/shell/extensions/ding/start-corner "'top-right'"
   dset $p/notch-weather true
   dset $p/weather-location "'${WEATHER_LOCATION//\'/}'"
   # niente musica né volume nella notch: per chi la usa poco sono distrazioni

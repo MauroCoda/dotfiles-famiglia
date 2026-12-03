@@ -388,8 +388,7 @@
 }
 
 /* Widget sul desktop (desktop-widgets), stile macOS Sonoma: schede velate e
-   arrotondate. Chiari di default, scuri con .famiglia-widgets-dark. */
-.famiglia-widgets { spacing: 16px; }
+   arrotondate. Chiari di default, scuri con .famiglia-widget-dark. */
 .famiglia-widget {
   background-color: rgba(255, 255, 255, 0.62);
   color: #1d1d1f;
@@ -398,10 +397,13 @@
   border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
-.famiglia-widgets-dark .famiglia-widget {
+.famiglia-widget.famiglia-widget-dark {
   background-color: rgba(28, 28, 33, 0.66);
   color: #f5f5f7;
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.famiglia-widget:dragging {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
 }
 .famiglia-widget-time { font-size: 50pt; font-weight: 700; font-feature-settings: "tnum"; }
 .famiglia-widget-date { font-size: 13pt; font-weight: 600; }
@@ -411,13 +413,13 @@
 .famiglia-widget-temp { font-size: 34pt; font-weight: 600; }
 .famiglia-widget-desc { font-size: 11pt; }
 .famiglia-widget-month { font-size: 13pt; font-weight: 700; color: #e0453a; padding-bottom: 6px; }
-.famiglia-widgets-dark .famiglia-widget-month { color: #ff6961; }
+.famiglia-widget-dark .famiglia-widget-month { color: #ff6961; }
 .famiglia-widget-weekday { font-size: 9.5pt; font-weight: 700; color: rgba(29, 29, 31, 0.55); padding: 2px 0; }
-.famiglia-widgets-dark .famiglia-widget-weekday { color: rgba(245, 245, 247, 0.55); }
+.famiglia-widget-dark .famiglia-widget-weekday { color: rgba(245, 245, 247, 0.55); }
 .famiglia-widget-day { font-size: 11pt; font-weight: 600; width: 30px; height: 30px; margin: 1px 0; border-radius: 15px; }
 .famiglia-widget-weekend { color: rgba(29, 29, 31, 0.6); }
-.famiglia-widgets-dark .famiglia-widget-weekend { color: rgba(245, 245, 247, 0.6); }
-.famiglia-widget-today, .famiglia-widgets-dark .famiglia-widget-today {
+.famiglia-widget-dark .famiglia-widget-weekend { color: rgba(245, 245, 247, 0.6); }
+.famiglia-widget-today, .famiglia-widget-dark .famiglia-widget-today {
   background-color: #2f7cf6;
   color: #ffffff;
 }
