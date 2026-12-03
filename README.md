@@ -9,7 +9,8 @@ foto, documenti.
 - **Dock in basso** con ingrandimento delle icone; **notch** in alto con data, ora e meteo
   (Lugano); clic sulla notch = calendario.
 - Schermata di **blocco e di login** curate, **sfondi** propri e liberi.
-- **App**: Google Chrome, Firefox, OnlyOffice (simile a Microsoft Office), e le app web
+- **App**: Google Chrome, Firefox, OnlyOffice (simile a Microsoft Office), Calendario, i giochi nella
+  cartella "Giochi", e le app web
   **WhatsApp, Facebook, Instagram, YouTube, OneDrive** con la loro icona, in una finestra senza
   barre del browser.
 - **Aggiornamenti automatici e silenziosi** (sistema, snap, flatpak): nessuna richiesta.
@@ -49,7 +50,7 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `THEME` | `light` | `light` · `dark` |
 | `TEXT_SCALE` | `1.25` | da `0.5` a `3` (1.0 = normale) |
 | `CURSOR_SIZE` | `48` | px (24 = normale) |
-| `DOCK_ICON_SIZE` | `0.38` (56 px) | da `0.0` (automatico) a `1.0`; `0.5` = 72 px |
+| `DOCK_ICON_SIZE` | `0.25` (40 px) | da `0.0` (automatico) a `1.0`; `0.38` = 56 px, `0.5` = 72 px |
 | `WALLPAPER`, `LOCK_WALLPAPER` | secondo il tema | `lago.jpg` `alba.jpg` `prato.jpg` `notte.jpg` |
 | `NOTCH`, `WEATHER_LOCATION` | `yes`, `Lugano` | |
 | `DEFAULT_BROWSER` | `chrome` | `chrome` · `firefox` |
@@ -66,9 +67,10 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 setup.sh                 opzioni + esecuzione degli step in ordine, riepilogo finale
 scripts/lib.sh           funzioni comuni (log, step, apt, snap, gsettings/dconf, controllo opzioni)
 scripts/01-base.sh       aggiornamento, lingua italiana, cartelle in italiano, fuso, tastiera
-scripts/02-apps.sh       Chrome, Firefox, OnlyOffice (+ predefinito per i documenti), Flatpak/Flathub
+scripts/02-apps.sh       Chrome, Firefox, OnlyOffice (+ predefinito per i documenti), Flatpak/Flathub, Calendario, giochi
 scripts/03-webapps.sh    app web con icona propria (Chrome --app)
-scripts/04-look.sh       tema WhiteSur, leggibilità, dock, notch, sfondo, blocco, estensioni (con prova)
+scripts/04-look.sh       tema WhiteSur, leggibilità, dock, notch, sfondo, blocco, estensioni (con prova e
+                         protezione dai crash al logout)
 scripts/05-login.sh      schermata di login (GDM) via dconf, con verifica e backup
 scripts/06-updates.sh    aggiornamenti automatici e silenziosi
 scripts/07-remote.sh     Tailscale, Desktop remoto di GNOME, firewall, famiglia-assistenza

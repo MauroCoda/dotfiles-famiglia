@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# famiglia-estensioni-guardia — rete di sicurezza per le estensioni di GNOME.
+#
+# Ubuntu, se gnome-shell va in crash, lancia org.gnome.Shell-disable-extensions.service
+# che spegne TUTTE le estensioni dell'utente (disable-user-extensions=true): al
+# prossimo accesso niente dock, notch, tema. Giusto se la shell cade all'avvio o
+# durante l'uso (un'estensione rotta potrebbe impedire di usare il PC), inutile se
+# cade mentre si sta già chiudendo (logout o spegnimento): lì non c'è nulla da
+# proteggere, e una persona anziana si ritrova senza dock senza sapere perché.
+#
+# Questo script prende il posto del comando di quel servizio (drop-in utente
+# installato da scripts/04-look.sh) e decide guardando il journal:
+#   - lo stesso processo gnome-shell ha scritto "Shutting down GNOME Shell" prima
+#     di "GNOME Shell crashed with signal N"  -> crash in chiusura: estensioni
+#     lasciate attive (riga nel journal);
+#   - in ogni altro caso, o se il journal non dice nulla -> come Ubuntu: spente.
+#
+# Uso:  famiglia-estensioni-guardia                 (dal servizio)
+#       famiglia-estensioni-guardia --prova FILE     (solo decisione, su un journal
+#                                                     in JSON salvato: per le prove)
+set -uo pipefail
+
+decide() {   # stdin: righe JSON del journal; stdout: "chiusura PID" | "altro PID" | "nessuno"
+  python3 -I -c '
+import json, sys
+shutting, last = set(), None
+for line in sys.stdin:
+    try:
+        e = json.loads(line)
+    except ValueError:
+        continue
+    # lo stesso pid può tornare dopo un riavvio: conta la coppia avvio + pid
+    m, pid = e.get("MESSAGE"), (e.get("_BOOT_ID"), e.get("_PID"))
+    if not isinstance(m, str):
+        continue
+    if "Shutting down GNOME Shell" in m:
+        shutting.add(pid)
+    elif "GNOME Shell crashed with signal" in m:
+        last = pid
+if last is None:
+    print("nessuno")
+else:
+    print(("chiusura " if last in shutting else "altro ") + str(last[1]))
+'
+}
+
+if [[ "${1:-}" == --prova ]]; then
+  decide < "$2"; exit 0
+fi
+
+# il crash è appena avvenuto: si leggono gli ultimi minuti della shell, riprovando
+# un attimo se journald non ha ancora scritto l'ultima riga
+verdict=nessuno
+for _ in 1 2 3 4 5 6; do
+  verdict="$(journalctl --user --since "-2min" -o json \
+    _SYSTEMD_USER_UNIT=org.gnome.Shell@ubuntu.service + _SYSTEMD_USER_UNIT=org.gnome.Shell@wayland.service \
+    + _COMM=gnome-shell 2>/dev/null | decide)"
+  [[ "$verdict" != nessuno ]] && break
+  sleep 0.5
+done
+
+case "$verdict" in
+  chiusura\ *)
+    echo "famiglia: gnome-shell (pid ${verdict#* }) è caduto mentre si chiudeva (logout o spegnimento): estensioni lasciate attive"
+    rm -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/gnome-shell-disable-extensions"
+    ;;
+  *)
+    echo "famiglia: crash di gnome-shell non in chiusura (${verdict}): estensioni spente, come fa Ubuntu"
+    exec gsettings set org.gnome.shell disable-user-extensions true
+    ;;
+esac

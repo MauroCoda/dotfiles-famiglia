@@ -380,6 +380,71 @@ Prove:
   installa i giochi e Pinball (gli altri passi li salta); lo step 05 vede l'estensione cambiata e la
   reinstalla. Il login nuovo si vede dal prossimo logout.
 
+## Modifica del 2026-12-03: crash al logout, rete di sicurezza, dock da 40 px e Calendario
+
+### 1. Il dock sparito dopo un logout: causa
+
+- **Cosa è successo.** Al logout delle 11:48 gnome-shell è caduto mentre si chiudeva
+  (`GNOME Shell crashed with signal 11`, dopo "Shutting down GNOME Shell"). systemd ha lanciato
+  `org.gnome.Shell-disable-extensions.service`, che in Ubuntu spegne tutte le estensioni dell'utente
+  (`disable-user-extensions=true`): al nuovo accesso niente dock, notch e tema. L'elenco delle
+  estensioni era intatto; rimesso `false`, tutto è ripartito subito.
+- **Dove.** Subito prima del crash, nel journal, Dash2Dock Animated (versione 92, l'ultima su
+  extensions.gnome.org, GNOME 45-50) scrive `Object Gjs_ui_dash_Dash ... has been already disposed`
+  da `dock.js:986` (`layout()`), chiamato dal suo timer di animazione (`timer.js`, ogni 15 ms), e
+  poi un centinaio di "callback during the sweeping phase of GC" sui `DashIcon` distrutti.
+- **Perché.** Allo spegnimento GNOME Shell non disattiva le estensioni. Per salvare la cronologia
+  del tempo di utilizzo fa girare un ciclo di attesa (`main.js:281-292`, `loop.run()` sul contesto
+  principale): lì scattano ancora i timer del dock, che toccano la Dash già distrutta. L'errore JS
+  compare **a ogni chiusura** (anche nel riavvio delle 11:36); il segnale 11 è arrivato una volta
+  su 2 chiusure con il dock attivo. Core dump non disponibile (nessun `systemd-coredump`, apport
+  non l'ha salvato), quindi la riga esatta in C non è nota.
+- **Bug noto, non corretto a monte.** PR aperta
+  [icedman/dash2dock-lite#383](https://github.com/icedman/dash2dock-lite/pull/383) "guard against
+  null/disposed dash" (ottobre 2026, non unita): aggiunge controlli e try/catch ma non ferma i
+  timer prima della chiusura.
+- **Correggibile in modo pulito?** No, da qui:
+  - le estensioni non hanno un segnale che arrivi prima della distruzione della Dash; quello di
+    GNOME (`global 'shutdown'`) arriva dopo, nello stesso ciclo che fa partire i timer;
+  - correggere il codice di Dash2Dock vorrebbe dire una copia modificata nella repo, da tenere
+    allineata a mano e sovrascritta dagli aggiornamenti automatici di extensions.gnome.org.
+- **Riprodotto?** No in prova: `tests/logout-loop.sh` (shell isolata con le estensioni vere, poi
+  Xwayland fermato e SIGTERM, come al logout) ha dato 9 chiusure pulite su 9, senza nemmeno
+  l'errore JS. Nella prova manca la sessione vera (gnome-session, servizi, 10 minuti d'uso); i
+  logout veri vanno provati nella VM.
+
+### 2. Rete di sicurezza (step 04-look, "Protezione estensioni")
+
+- `scripts/tools/famiglia-estensioni-guardia`, installato in
+  `~/.local/lib/famiglia/`, prende il posto del comando del servizio di Ubuntu con un drop-in utente
+  (`~/.config/systemd/user/org.gnome.Shell-disable-extensions.service.d/famiglia.conf`).
+- Decide dal journal: se lo **stesso processo** gnome-shell (stesso avvio e pid) ha scritto
+  "Shutting down GNOME Shell" prima di "crashed with signal", il crash è in chiusura e le estensioni
+  restano attive (riga "famiglia: ... estensioni lasciate attive" nel journal). Altrimenti, anche se
+  il journal non dice nulla, fa come Ubuntu e le spegne: un'estensione che rompe l'avvio resta
+  bloccata.
+- Lo step riaccende le estensioni se le trova spente, e controlla che systemd veda il drop-in.
+- Prove della decisione: journal vero di questo avvio -> "chiusura 3838"; lo stesso senza la riga
+  di chiusura -> "altro" (spente); crash di un altro processo o di un pid riusato dopo un riavvio
+  -> "altro"; nessun crash -> spente. Applicato nella sessione; secondo giro senza modifiche.
+
+### 3. Dock da 40 px e Calendario
+
+| | Prima | Ora |
+|---|---|---|
+| `icon-size` (`DOCK_ICON_SIZE`) | `0.38` = 56 px | `0.25` = 40 px |
+| `animation-magnify` | `0.27` | `0.19` (stessa proporzione: 0.27 × 40/56) |
+
+- **Calendario**: `gnome-calendar` da apt (step 02-apps), in italiano dal language pack;
+  `org.gnome.Calendar.desktop` in `DOCK_FAVORITES` dopo OneDrive.
+- Corretto anche un difetto dello step "Dock": riscriveva il fondo chiaro anche con "Stile scuro"
+  attivo. Ora il fondo segue lo stile in uso.
+- Prova nella shell isolata: icone più piccole, ingrandimento al passaggio del mouse, Calendario
+  dopo OneDrive.
+- Nella sessione: dimensione, ingrandimento e fondo scuro applicati; Calendario inserito nei
+  preferiti dopo OneDrive senza toccare il resto (Facebook resta fuori come l'avevi lasciato).
+  **Serve root per installarlo**: `./setup.sh 02`. Compare nel dock appena installato.
+
 ## Cosa non è stato provato
 
 - **La sessione reale dopo logout/login.** La VM era usata via RDP, quindi lingua, tema ed

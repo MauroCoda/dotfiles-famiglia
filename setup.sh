@@ -32,7 +32,7 @@ TEXT_SCALE="${TEXT_SCALE:-1.25}"
 # Dimensione del puntatore del mouse in px (24 = normale, 32, 48 = grande, 64 = molto grande).
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
 # Dimensione delle icone del dock (Dash2Dock: 0.0 = automatica; da 0.1 a 1.0 = da piccole a molto grandi).
-DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-0.38}"
+DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-0.25}"
 # Sfondo del desktop e della schermata di blocco/login: file in assets/wallpapers/
 # (lago, alba, prato: chiari; notte: scuro). Vuoto = sfondo scelto in base al tema.
 WALLPAPER="${WALLPAPER:-}"
@@ -47,7 +47,7 @@ MENU_ANIMATION_MS="${MENU_ANIMATION_MS:-200}"
 # famiglia | default (quelle di Ubuntu).
 LOGIN_STYLE="${LOGIN_STYLE:-famiglia}"
 # Preferiti del dock, in ordine (nomi .desktop; le app non installate si saltano).
-DOCK_FAVORITES="${DOCK_FAVORITES:-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
+DOCK_FAVORITES="${DOCK_FAVORITES:-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
 
 # ---- tranquillità (scripts/06-updates.sh, 07-remote.sh) ----
 # Aggiornamenti automatici e silenziosi di sistema (apt), snap e flatpak, senza richieste: yes | no.

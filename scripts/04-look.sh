@@ -13,7 +13,7 @@ require_user
 THEME="${THEME:-light}"
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
-DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-0.38}"
+DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-0.25}"
 NOTCH="${NOTCH:-yes}"
 WEATHER_LOCATION="${WEATHER_LOCATION:-Lugano}"
 WINDOW_ANIMATION_MS="${WINDOW_ANIMATION_MS:-250}"
@@ -308,7 +308,7 @@ icon-border-radius 3.0
 icon-shadow true
 animate-icons true
 animation-type 0
-animation-magnify 0.27
+animation-magnify 0.19
 animation-spread 0.7
 animation-rise 0.2
 animation-bounce-height 0.5
@@ -322,7 +322,9 @@ trash-icon false
 mounted-icon false
 D2DL
   # fondo del dock secondo il tema scelto (poi lo cambia theme-follow al clic su "Stile scuro")
-  if [[ "$THEME" == light ]]; then dset $d/background-color "$DOCK_BG_LIGHT"
+  # fondo secondo lo stile attivo (apply_settings l'ha già messo da THEME; se poi
+  # l'utente ha scelto "Stile scuro", Famiglia Tweaks lo segue: non va ribaltato)
+  if [[ "$(gsettings get org.gnome.desktop.interface color-scheme)" != "'prefer-dark'" ]]; then dset $d/background-color "$DOCK_BG_LIGHT"
   else dset $d/background-color "$DOCK_BG_DARK"; fi
   # Blur my Shell: con Dash2Dock il suo componente "dash-to-dock" non serve (il
   # dock ha la sua sfocatura); col notch il pannello resta trasparente.
@@ -360,6 +362,42 @@ configure_favorites() {
 # di imagemagick): restano installate ma non compaiono nella griglia delle app.
 # Copia utente della .desktop con NoDisplay=true (la versione di sistema non si tocca).
 EXPERT_APPS="display-im7.q16.desktop display-im6.q16.desktop"
+# Rete di sicurezza: dopo un crash di gnome-shell Ubuntu spegne tutte le estensioni
+# (org.gnome.Shell-disable-extensions.service). Un drop-in utente sostituisce il
+# suo comando con famiglia-estensioni-guardia, che le lascia attive solo se il
+# crash è avvenuto mentre la shell si stava già chiudendo (logout, spegnimento).
+GUARD_SRC="$DOTFILES_DIR/scripts/tools/famiglia-estensioni-guardia"
+GUARD_BIN="$HOME/.local/lib/famiglia/famiglia-estensioni-guardia"
+GUARD_DROPIN="$HOME/.config/systemd/user/org.gnome.Shell-disable-extensions.service.d/famiglia.conf"
+configure_extensions_guard() {
+  local want changed=0
+  want="# Ubuntu Famiglia: niente estensioni spente se gnome-shell cade mentre si chiude
+[Service]
+ExecStart=
+ExecStart=$GUARD_BIN"
+  if ! cmp -s "$GUARD_SRC" "$GUARD_BIN"; then
+    install -D -m 0755 "$GUARD_SRC" "$GUARD_BIN"; changed=1
+  fi
+  if [[ "$(cat "$GUARD_DROPIN" 2>/dev/null)" != "$want" ]]; then
+    mkdir -p "$(dirname "$GUARD_DROPIN")"; printf '%s\n' "$want" > "$GUARD_DROPIN"; changed=1
+  fi
+  if (( changed )); then
+    systemctl --user daemon-reload
+    ok "estensioni protette dai crash al logout ($GUARD_DROPIN)"
+  else
+    skip "protezione delle estensioni già installata"
+  fi
+  if ! systemctl --user cat org.gnome.Shell-disable-extensions.service 2>/dev/null | grep -qx "ExecStart=$GUARD_BIN"; then
+    err "systemd non vede il drop-in di org.gnome.Shell-disable-extensions.service"; return 1
+  fi
+  # se un crash al logout le ha già spente, si riaccendono
+  if [[ "$(gsettings get org.gnome.shell disable-user-extensions)" == true ]]; then
+    gsettings set org.gnome.shell disable-user-extensions false
+    ok "estensioni riattivate (erano state spente dopo un crash)"
+  fi
+  record OK "Protezione estensioni" "crash in chiusura: estensioni restano attive; altri crash: spente come Ubuntu"
+}
+
 hide_expert_apps() {
   local id src dest hidden=()
   for id in $EXPERT_APPS; do
@@ -602,6 +640,7 @@ step "Famiglia Tweaks (notch, animazioni)" configure_tweaks
 step "Sfondo" configure_wallpaper
 step "Schermata di blocco" configure_lockscreen
 step "Dock: preferiti" configure_favorites
+step "Protezione estensioni (crash al logout)" configure_extensions_guard
 step "Griglia app senza strumenti da esperto" hide_expert_apps
 step "Attivazione estensioni (prova in gnome-shell headless)" activate_extensions
 exit $(( ${STEP_FAILURES:-0} > 0 ))

@@ -256,7 +256,7 @@ check_options() {
   done
   [[ "${TEXT_SCALE:-1.25}" =~ ^[0-9]+(\.[0-9]+)?$ ]] && python3 -I -c 'import sys; sys.exit(0 if 0.5 <= float(sys.argv[1]) <= 3 else 1)' "${TEXT_SCALE:-1.25}" \
     || _opt "TEXT_SCALE deve essere un numero tra 0.5 e 3 (è '$TEXT_SCALE')"
-  [[ "${DOCK_ICON_SIZE:-0.38}" =~ ^[0-9]+(\.[0-9]+)?$ ]] && python3 -I -c 'import sys; sys.exit(0 if 0 <= float(sys.argv[1]) <= 1 else 1)' "${DOCK_ICON_SIZE:-0.38}" \
+  [[ "${DOCK_ICON_SIZE:-0.25}" =~ ^[0-9]+(\.[0-9]+)?$ ]] && python3 -I -c 'import sys; sys.exit(0 if 0 <= float(sys.argv[1]) <= 1 else 1)' "${DOCK_ICON_SIZE:-0.25}" \
     || _opt "DOCK_ICON_SIZE deve essere un numero tra 0.0 e 1.0 (è '$DOCK_ICON_SIZE')"
   [[ "${CURSOR_SIZE:-48}" =~ ^[0-9]+$ ]] && (( ${CURSOR_SIZE:-48} >= 16 && ${CURSOR_SIZE:-48} <= 128 )) \
     || _opt "CURSOR_SIZE deve essere un numero di px tra 16 e 128 (è '$CURSOR_SIZE')"

@@ -145,6 +145,13 @@ configure_games_folder() {
   record OK "Cartella Giochi" "${#GAMES_DESKTOP[@]} giochi + categoria Game, nella griglia (non nel dock)"
 }
 
+# GNOME Calendar (app "Calendario"), nel dock dopo OneDrive (DOCK_FAVORITES).
+# Italiano dal language pack di Ubuntu (language-pack-gnome-it, già con la lingua).
+install_calendar() {
+  apt_install gnome-calendar
+  record OK "Calendario" "apt gnome-calendar ($(dpkg-query -W -f='${Version}' gnome-calendar))"
+}
+
 configure_browser() {
   local id
   case "$DEFAULT_BROWSER" in
@@ -165,6 +172,7 @@ step "Firefox" install_firefox
 step "OnlyOffice" install_onlyoffice
 step "OnlyOffice predefinito" configure_office_defaults
 step "Flatpak e Flathub" install_flatpak
+step "Calendario" install_calendar
 step "Giochi" install_games
 step "Space Cadet Pinball" install_pinball
 step "Cartella Giochi" configure_games_folder
