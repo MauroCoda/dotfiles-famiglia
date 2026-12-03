@@ -5,7 +5,9 @@ per chi usa il computer solo per le cose di tutti i giorni: navigare, WhatsApp, 
 foto, documenti.
 
 - **Italiano** con formati svizzeri (`it_CH`), ora di Zurigo, tastiera svizzera (`ch` o `ch-fr`).
-- **Tema chiaro** (opzione scuro; "Stile scuro" dal menu rapido scurisce subito anche menu e calendario), **testi più grandi** e **puntatore grande**, font Inter.
+- **Quattro stili**, scelti dal pulsante **"Stile"** nel menu rapido e applicati subito, senza uscire dalla sessione:
+  **Chiaro** (default), **Scuro**, **OLED** (nero puro per menu, calendario, widget, dock e app) e **Glass**
+  (pannelli velati e sfocati stile macOS, solo sui PC che lo reggono). **Testi più grandi** e **puntatore grande**, font Inter.
 - **Dock in basso** (Ubuntu Dock) con le app preferite e il cestino; **notch** in alto con data, ora e meteo
   (Lugano); clic sulla notch = calendario.
 - **Widget sul desktop** stile macOS: orologio grande, meteo e calendario del mese, chiari o scuri
@@ -48,14 +50,15 @@ In cima a [`setup.sh`](setup.sh), tutte con un default sensato; si possono passa
 
 ```bash
 KEYBOARD=ch-fr ./setup.sh 01          # tastiera Svizzera francese
-THEME=dark ./setup.sh 04 05           # tema scuro (anche per il login)
+THEME=dark ./setup.sh 04 05           # stile scuro (anche per il login); oled, glass come sopra
 TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 ```
 
 | Opzione | Default | Valori |
 |---|---|---|
 | `KEYBOARD` | `ch` | `ch` (Svizzera tedesca) · `ch-fr` (Svizzera francese) |
-| `THEME` | `light` | `light` · `dark` |
+| `THEME` | `light` | `light` (Chiaro) · `dark` (Scuro) · `oled` (nero puro) · `glass` (velato e sfocato) |
+| `GLASS` | `auto` | `auto` · `force` · `no`: quando offrire lo stile Glass (vedi sotto) |
 | `TEXT_SCALE` | `1.25` | da `0.5` a `3` (1.0 = normale) |
 | `CURSOR_SIZE` | `48` | px (24 = normale) |
 | `DOCK_ICON_SIZE` | `40` | px, da `16` a `128` (`48` = grandi, `64` = molto grandi) |
@@ -70,6 +73,23 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `LOGIN_STYLE` | `famiglia` | `famiglia` · `default` |
 | `PREFLIGHT` | `yes` | `yes` · `always` · `no` |
 | `EXTRA_APPS` | `chiedi` | `chiedi` (finestra a spunte alla fine) · vuoto (nessuno) · elenco di id senza finestra, es. `"spotify discord"`: `spotify discord claude-desktop claude-code steam vlc telegram signal bitwarden vscode obs gimp` |
+
+## Stile Glass: quando c'è
+
+La sfocatura di Glass si ricalcola a ogni fotogramma, quindi pesa sulla grafica. Famiglia
+Tweaks lo controlla da sola ogni volta che parte, cioè a ogni accesso:
+
+- **Glass compare nel selettore** solo se la grafica è **accelerata** e il PC ha **almeno 8 GB di
+  RAM**. Per la RAM conta una memoria totale di almeno 7 GiB, perché un PC da 8 GB ne mostra
+  circa 7,6.
+- **Non compare** con la grafica **software** (llvmpipe, tipica delle macchine virtuali) o con
+  meno di 8 GB. In quel caso uno stile Glass già scelto vale come Chiaro.
+- Nel log della sessione c'è la riga `famiglia-tweaks: stile Glass disponibile|nascosto (...)` con
+  il motivo.
+- Per forzarlo: `GLASS=force ./setup.sh 04` (sempre disponibile) o `GLASS=no ./setup.sh 04` (mai).
+  Senza rilanciare il setup:
+  `gsettings --schemadir ~/.local/share/gnome-shell/extensions/famiglia@dotfiles-famiglia/schemas set org.gnome.shell.extensions.famiglia-tweaks glass-mode force`
+  (oppure `auto` / `off`), poi uscire e rientrare.
 
 ## Passare alla LTS successiva
 

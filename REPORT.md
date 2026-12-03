@@ -65,7 +65,7 @@ OneDrive.
 
 | Voce | Valore |
 |---|---|
-| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. `THEME=light` (default) o `dark`. Accento **blu**. "Stile scuro" (menu rapido o Impostazioni) rende scuri anche calendario, notifiche, menu rapido, app GTK3 e fondo del dock, subito |
+| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. Stile da `THEME` e poi dal pulsante "Stile" del menu rapido (al posto di "Stile scuro"): Chiaro, Scuro, OLED, Glass. Accento **blu**. Il cambio vale subito per calendario, notifiche, menu rapido, widget, app GTK3 e fondo del dock; le app GTK4 già aperte prendono il nero OLED alla riapertura |
 | Font | Inter 11 (`fonts-inter` di Ubuntu) |
 | Leggibilità | testo ×1.25 (`TEXT_SCALE`), puntatore 48 px (`CURSOR_SIZE`), icone grandi in File e sulla scrivania, doppio clic a 600 ms |
 | Semplicità | niente angolo attivo, una sola scrivania fissa, si parte dal desktop e non dalla panoramica. Menu rapido: quello di GNOME, senza aggiunte. App da esperto installate come dipendenze (ImageMagick) nascoste dalla griglia |
@@ -770,6 +770,65 @@ Ricontrollato: `/etc/update-manager/release-upgrades` sul PC ha `Prompt=never`. 
 da lanciare.
 
 **Prova completa delle 8 estensioni** superata; secondo giro degli step senza modifiche.
+
+## Modifica del 2026-12-03: stili Chiaro, Scuro, OLED, Glass
+
+**Selettore.** Nel menu rapido il pulsante "Stile" prende il posto di "Stile scuro", che resta
+nascosto e torna se l'estensione si spegne. Ha quattro voci, con il pallino su quella attiva e
+icona e sottotitolo dello stile; il cambio è immediato.
+- Lo stile è nella chiave `style` di Famiglia Tweaks (`styles.js`, funzione `theme-follow`, versione 8).
+- Resta allineato con lo "Stile scuro" di GNOME: Scuro e OLED mettono `prefer-dark`. Se
+  Impostazioni cambia lo stile scuro, si passa a Scuro o a Chiaro.
+
+**OLED**, con le regole della variante OLED della repo personale di riferimento:
+- **Shell:** classe `.famiglia-oled` su `Main.uiGroup`, sopra WhiteSur-Dark. Nero puro per menu,
+  calendario, notifiche, menu rapido, finestre di dialogo e panoramica; bordi sottili bianchi;
+  testo bianco, secondario `#b4b4b4`; accento blu `#0a84ff` per oggi e per i pulsanti attivi.
+- **Widget** neri con bordo sottile.
+- **Dock** `#000000` opacità 1, con bordo bianco al 24%: su uno sfondo nero il fondo del dock non
+  si distingue, il bordo sì.
+- **App GTK3:** tema `~/.themes/WhiteSur-Dark-OLED` (WhiteSur-Dark più `themes/oled/gtk-3.0.css`),
+  messo in `gtk-theme`. Cambiano subito.
+- **App GTK4/libadwaita:** `~/.config/gtk-4.0/famiglia-oled.css` (gtk-Dark.css di WhiteSur più
+  `themes/oled/gtk-4.0.css`). Con OLED l'estensione fa puntare lì il collegamento `gtk-dark.css`,
+  e lo rimette su `gtk-Dark.css` con gli altri stili; non tocca mai un file vero dell'utente. Le
+  app già aperte lo leggono alla riapertura.
+- I due file li scrive il nuovo step di 04 "Nero OLED per le app".
+
+**Glass**, sopra WhiteSur-Light: calendario, menu rapido, widget e dock velati di bianco al 55-62%
+sopra la sfocatura di ciò che sta dietro (`Shell.BlurEffect`, modo BACKGROUND, raggio 36).
+- Testo scuro: anche sopra uno sfondo nero il fondo risultante resta grigio chiaro.
+- **Sfocatura nei menu.** GNOME disegna i menu sempre in un buffer a parte
+  (`set_offscreen_redirect(ALWAYS)` in `boxpointer.js`), dove la sfocatura non vede cosa c'è dietro.
+  Nella prima prova il calendario era velato ma non sfocato (stelle nitide). Con Glass il buffer
+  serve solo durante le dissolvenze (`AUTOMATIC_FOR_OPACITY`); fuori da Glass si rimette
+  `ALWAYS`. Verificato con gli screenshot.
+- **Quando è offerto:** sezione "Stile Glass: quando c'è" del README. Si controlla all'avvio
+  dell'estensione:
+  - grafica accelerata: `CoglDriver.is_hardware_accelerated()`, false con llvmpipe;
+  - RAM: `MemTotal` di almeno 7 GiB.
+  - `glass-mode`: `auto` / `force` / `off`, da `GLASS=auto|force|no` nel setup.
+  - Questa VM (hyperv_drm, llvmpipe, 7,2 GiB): Glass nascosto, riga nel log
+    `stile Glass nascosto (grafica software, RAM 7.2 GiB)`.
+
+**Setup.** `THEME=light|dark|oled|glass`, default `light`; `GLASS=auto|force|no`.
+- `oled` fa partire anche il login scuro e lo sfondo notte.
+- Il dock è impostato secondo lo stile.
+
+**Prove nella shell isolata,** con screenshot di calendario, widget e dock aperti e del menu rapido
+per ogni stile:
+- **Glass in automatico:** nel selettore Chiaro, Scuro e OLED, "Stile scuro" di GNOME nascosto.
+- **Chiaro → Scuro da Impostazioni** (color-scheme): `style=dark`, GTK WhiteSur-Dark, dock
+  `#1c1c21`/0.55.
+- **→ OLED dal selettore:** `prefer-dark`, GTK `WhiteSur-Dark-OLED`, dock `#000000`/1, classe
+  `famiglia-oled`.
+- **→ Glass dal selettore,** con `glass-mode force`: `default`, WhiteSur-Light, dock `#ffffff`/0.38,
+  sfocatura su menu, widget e dock.
+- **Ritorno a Chiaro:** sfocatura tolta e buffer dei menu di nuovo `ALWAYS`.
+- **Prova completa delle 8 estensioni:** superata; secondo giro degli step senza modifiche.
+
+**Nella sessione:** applicato con lo stile attuale (Scuro). Selettore e stili nuovi si vedono dal
+prossimo accesso.
 
 ## Cosa non è stato provato
 
