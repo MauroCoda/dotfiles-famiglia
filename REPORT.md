@@ -323,16 +323,20 @@ Gli utenti creati dall'autoinstall sono coperti: lo step gira al loro primo acce
   - formati in AccountsService e `~/.pam_environment` corretti; calendario e notch in italiano dal
     prossimo accesso;
   - schermata di blocco aggiornata, dal prossimo accesso.
-- **Login (GDM): non applicato.** Serve root: copiare in `/usr/share` e ricompilare la configurazione
-  di GDM. La regola sudo temporanea usata nelle prove precedenti era stata tolta, e ricrearla è stato
-  bloccato dai controlli di sicurezza. Da lanciare a mano **in un terminale della sessione** (chiede
-  la password):
-
-  ```bash
-  cd ~/dotfiles-famiglia && ./setup.sh 05
-  ```
-
-  Ripristino, anche da TTY: `sudo bash ~/dotfiles-famiglia/scripts/restore-gdm.sh`.
+- **Login (GDM): applicato**, con `./setup.sh 05` lanciato a mano (serve root):
+  - estensione in `/usr/share/gnome-shell/extensions/login@dotfiles-famiglia`;
+  - configurazione installata, GDM ricompilato, backup in `/var/backups/famiglia-gdm/`;
+  - **visibile dal prossimo logout**.
+- **Bug della verifica finale dello step, corretto.** Il primo giro è finito con FAIL anche se tutto
+  era installato bene. `05-login.sh` cancellava il profilo temporaneo prima della seconda lettura
+  (estensioni). dconf ripiegava su una configurazione vuota ("unable to open named profile") e la
+  lettura dava `@as []`.
+  - Ora le due letture avvengono prima della cancellazione.
+  - Riletto il database vero di GDM (`/var/lib/gdm3/greeter-dconf-defaults`): sfondo
+    `file:///usr/share/backgrounds/famiglia/login.jpg`, `enabled-extensions ['login@dotfiles-famiglia']`,
+    `disable-user-extensions false`. Tutto giusto.
+  - Un nuovo `./setup.sh 05` salta l'installazione (già identica) e passa la verifica.
+  - Ripristino, anche da TTY: `sudo bash ~/dotfiles-famiglia/scripts/restore-gdm.sh`.
 
 ## Cosa non è stato provato
 

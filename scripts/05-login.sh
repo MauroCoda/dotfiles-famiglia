@@ -158,9 +158,10 @@ EOF
   # verifica sul database vero di GDM
   local prof got; prof="$(mktemp)"
   printf 'file-db:%s\n' "$COMPILED" > "$prof"
+  local ext
   got="$(DCONF_PROFILE="$prof" gsettings get com.ubuntu.login-screen background-picture-uri 2>&1 || true)"
+  ext="$(DCONF_PROFILE="$prof" gsettings get org.gnome.shell enabled-extensions 2>&1 || true)"
   rm -f "$prof"
-  local ext; ext="$(DCONF_PROFILE="$prof" gsettings get org.gnome.shell enabled-extensions 2>&1 || true)"
   if [[ "$got" == "'file://$BG'" && "$ext" == "['$LOGIN_EXT_UUID']" ]]; then
     ok "GDM legge lo sfondo: $got; estensioni: $ext"
   else
