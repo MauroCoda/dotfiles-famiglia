@@ -5,7 +5,7 @@ per chi usa il computer solo per le cose di tutti i giorni: navigare, WhatsApp, 
 foto, documenti.
 
 - **Italiano** con formati svizzeri (`it_CH`), ora di Zurigo, tastiera svizzera (`ch` o `ch-fr`).
-- **Tema chiaro** (opzione scuro), **testi più grandi** e **puntatore grande**, font Inter.
+- **Tema chiaro** (opzione scuro; "Stile scuro" dal menu rapido scurisce subito anche menu e calendario), **testi più grandi** e **puntatore grande**, font Inter.
 - **Dock in basso** con ingrandimento delle icone; **notch** in alto con data, ora e meteo
   (Lugano); clic sulla notch = calendario.
 - Schermata di **blocco e di login** curate, **sfondi** propri e liberi.

@@ -9,6 +9,7 @@
 //   shell-animations   curve e durate uniformi per panoramica, griglia app, Alt+Tab
 //   dock-minimize-target riduzione a icona verso l'icona del dock (Dash2Dock)
 //   panel-battery      batteria con percentuale nella barra (solo portatili)
+//   theme-follow       tema della shell (menu, calendario) che segue lo stile scuro
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -22,6 +23,7 @@ import {IslandsPanel} from './islandsPanel.js';
 import {CURVES, ShellAnimations, retune} from './animations.js';
 import {DockMinimizeTarget} from './dockTarget.js';
 import {PanelBattery} from './panelBattery.js';
+import {ThemeFollow} from './themeFollow.js';
 
 // ---------------------------------------------------------------------------
 // 1. Animazione dei menu del pannello: zoom + dissolvenza con perno nel punto
@@ -223,6 +225,7 @@ export default class FamigliaTweaksExtension extends Extension {
             'shell-animations': new ShellAnimations(this._settings),
             'dock-minimize-target': new DockMinimizeTarget(),
             'panel-battery': new PanelBattery(this._settings),
+            'theme-follow': new ThemeFollow(this._settings),
         };
         this._active = new Set();
         for (const key of Object.keys(this._features)) {

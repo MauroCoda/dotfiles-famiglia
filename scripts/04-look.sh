@@ -78,18 +78,24 @@ install_deps() {
 }
 
 install_gtk_theme() {
-  local rev opts=(-c "$WS_COLOR" -o normal -l)
+  # Entrambe le varianti: la shell passa da una all'altra quando l'utente sceglie
+  # "Stile scuro" (Famiglia Tweaks, theme-follow). Due passate: l'installer
+  # ordina i colori (Dark prima di Light) e -l (libadwaita, ~/.config/gtk-4.0)
+  # userebbe sempre il primo; così l'altra variante va senza -l e quella scelta
+  # per ultima, con -l.
+  local other=dark; [[ "$WS_COLOR" == dark ]] && other=light
+  local rev opts=(-c "$WS_COLOR" -o normal -l) opts_other=(-c "$other" -o normal)
   rev="$(git_sync WhiteSur-gtk-theme)"
-  if already_built gtk-theme "$rev ${opts[*]}" && [[ -d "$HOME/.themes/$GTK_THEME" ]]; then
+  if already_built gtk-theme "$rev ${opts_other[*]} + ${opts[*]}" &&
+     [[ -d "$HOME/.themes/WhiteSur-Light" && -d "$HOME/.themes/WhiteSur-Dark" ]]; then
     skip "WhiteSur GTK già installato (commit $rev)"
   else
-    log "Installo WhiteSur GTK/shell ($WS_COLOR, commit $rev, con libadwaita)"
-    # -l: copia il tema anche in ~/.config/gtk-4.0 per le app libadwaita/GTK4
-    (cd "$SRC_DIR/WhiteSur-gtk-theme" && ./install.sh "${opts[@]}")
-    mark_built gtk-theme "$rev ${opts[*]}"
-    ok "WhiteSur GTK installato in ~/.themes"
+    log "Installo WhiteSur GTK/shell ($other, poi $WS_COLOR con libadwaita; commit $rev)"
+    (cd "$SRC_DIR/WhiteSur-gtk-theme" && ./install.sh "${opts_other[@]}" && ./install.sh "${opts[@]}")
+    mark_built gtk-theme "$rev ${opts_other[*]} + ${opts[*]}"
+    ok "WhiteSur GTK installato in ~/.themes (Light e Dark)"
   fi
-  record OK "Tema WhiteSur GTK + shell" "git vinceliuice/WhiteSur-gtk-theme@$rev ($WS_COLOR)"
+  record OK "Tema WhiteSur GTK + shell" "git vinceliuice/WhiteSur-gtk-theme@$rev ($WS_COLOR, più $other per la shell)"
 }
 
 install_icon_theme() {
@@ -389,7 +395,12 @@ configure_tweaks() {
   dset $p/notch-osd false
   dset $p/notch-battery true
   dset $p/panel-battery true
-  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra"
+  # "Stile scuro" dal menu rapido o da Impostazioni: anche calendario, notifiche e
+  # menu rapido diventano scuri, subito (tema della shell scambiato al volo)
+  dset $p/shell-theme-light "'WhiteSur-Light'"
+  dset $p/shell-theme-dark "'WhiteSur-Dark'"
+  dset $p/theme-follow true
+  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, menu chiari/scuri secondo lo stile"
 }
 
 # ---------- sfondi e schermata di blocco ----------

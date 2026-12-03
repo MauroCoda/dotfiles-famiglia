@@ -70,5 +70,17 @@
       <default>false</default>
       <summary>Batteria sempre visibile nella barra in alto (icona col livello e percentuale, colori della notch), prima delle icone di stato</summary>
     </key>
+    <key name="theme-follow" type="b">
+      <default>false</default>
+      <summary>Tema della shell (calendario, notifiche, menu rapido) che segue lo stile scuro: imposta in User Themes shell-theme-light o shell-theme-dark a ogni cambio di color-scheme</summary>
+    </key>
+    <key name="shell-theme-light" type="s">
+      <default>''</default>
+      <summary>Tema della shell con lo stile chiaro (vuoto = non cambiare)</summary>
+    </key>
+    <key name="shell-theme-dark" type="s">
+      <default>''</default>
+      <summary>Tema della shell con lo stile scuro (vuoto = non cambiare)</summary>
+    </key>
   </schema>
 </schemalist>

@@ -62,7 +62,7 @@ Le icone sono squircle sfumati in stile macOS, fatti qui, con il simbolo bianco 
 
 | Voce | Valore |
 |---|---|
-| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. `THEME=light` (default) o `dark`. Accento **blu** |
+| Tema | WhiteSur (GTK, shell, icone, cursori), scaricato da git e fissato al commit. `THEME=light` (default) o `dark`. Accento **blu**. "Stile scuro" (menu rapido o Impostazioni) rende scuri anche calendario, notifiche e menu rapido, subito |
 | Font | Inter 11 (`fonts-inter` di Ubuntu) |
 | Leggibilità | testo ×1.25 (`TEXT_SCALE`), puntatore 48 px (`CURSOR_SIZE`), icone grandi in File e sulla scrivania, doppio clic a 600 ms |
 | Semplicità | niente angolo attivo, una sola scrivania fissa, si parte dal desktop e non dalla panoramica. Menu rapido: quello di GNOME, senza aggiunte. App da esperto installate come dipendenze (ImageMagick) nascoste dalla griglia |
@@ -164,6 +164,52 @@ valore di `animation-magnify` nello step "Dock" di `04-look.sh` e la tabella del
 Applicato subito alla sessione attiva con la funzione `configure_dock` dello step, che scrive solo
 dconf dell'utente e non serve sudo. Un secondo giro non cambia nulla. Controllo con uno screenshot
 headless.
+
+## Modifica del 2026-12-03: menu della shell che seguono lo stile scuro
+
+**Problema.** Con "Stile scuro" attivo (`color-scheme = prefer-dark`), calendario e notifiche e il
+menu rapido restavano chiari. I loro colori arrivano dal tema della shell, caricato da User Themes,
+che era sempre `WhiteSur-Light`; inoltre la variante scura non era nemmeno installata.
+
+**Soluzione.**
+
+| Dove | Cosa |
+|---|---|
+| `extensions/famiglia@dotfiles-famiglia/themeFollow.js` | nuova funzione `theme-follow` di Famiglia Tweaks: a ogni cambio di `color-scheme` scrive in User Themes `shell-theme-light` o `shell-theme-dark`. User Themes ricarica il foglio di stile **subito**, senza uscire dalla sessione. Se il tema indicato non è installato non cambia nulla |
+| schema di Famiglia Tweaks | chiavi `theme-follow` (b), `shell-theme-light`, `shell-theme-dark` (s); versione 2 |
+| `scripts/04-look.sh`, "Tema WhiteSur" | installa **entrambe** le varianti. Due passate: prima l'altra variante senza `-l`, poi quella scelta con `-l` |
+| `scripts/04-look.sh`, "Famiglia Tweaks" | `shell-theme-light 'WhiteSur-Light'`, `shell-theme-dark 'WhiteSur-Dark'`, `theme-follow true` |
+
+Il default resta chiaro. Lo scuro usa sfondi scuri, testi chiari e lo stesso accento blu.
+
+Le due passate servono per libadwaita. L'installer di WhiteSur ordina i colori (Dark prima di Light) e
+con `-l` collega in `~/.config/gtk-4.0` solo il primo. Con `-c light -c dark -l` le app GTK4 sarebbero
+diventate scure anche col tema chiaro; l'ho visto succedere e l'ho ripristinato.
+
+**Prove nella shell isolata** (`tests/headless.sh`, `TW_KEYS="theme-follow=true …"`): sequenza
+chiaro → scuro → chiaro, con calendario e menu rapido aperti.
+
+- User Themes ricarica `WhiteSur-Light`, poi `WhiteSur-Dark`, poi `WhiteSur-Light`, ogni volta entro
+  2 secondi.
+- Il menu rapido si ricolora anche mentre è aperto.
+- Nessun errore di Famiglia Tweaks.
+
+**Sessione attiva.** Una shell già avviata non ricarica il codice cambiato di un'estensione, e qui
+Eval è bloccato. Quindi:
+
+- l'estensione aggiornata e le sue impostazioni sono installate e partono **dal prossimo accesso**;
+- per la sessione in corso fa lo stesso lavoro un servizio utente **temporaneo**,
+  `famiglia-tema-temporaneo`, avviato con `systemd-run --user`: `gsettings monitor` su
+  `color-scheme` e `dconf write` del nome del tema;
+- provato il passaggio chiaro → scuro dal vivo: tema ricaricato ogni volta;
+- il servizio non è nella repo, non si riavvia e finisce all'uscita dalla sessione. Fermarlo a mano:
+  `systemctl --user stop famiglia-tema-temporaneo`.
+
+**Limiti.**
+
+- Il fondo del dock resta bianco velato (`background-color` impostato per il tema chiaro).
+- Le app GTK3 col tema `WhiteSur-Light` restano chiare. Le app libadwaita (File, Impostazioni)
+  seguono già lo stile scuro da sole.
 
 ## Cosa non è stato provato
 
