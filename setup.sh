@@ -44,6 +44,12 @@ LOCK_WALLPAPER="${LOCK_WALLPAPER:-}"
 # Notch in alto al centro (data, ora e meteo; clic = calendario): yes | no (barra normale di GNOME).
 NOTCH="${NOTCH:-yes}"
 WEATHER_LOCATION="${WEATHER_LOCATION:-Lugano}"
+# Notch: comandi della musica quando suona qualcosa (Spotify, browser, ...: copertina,
+# barrette, indietro/play/avanti): yes | no.
+NOTCH_MEDIA="${NOTCH_MEDIA:-yes}"
+# Notch: volume e luminosità (cambi dai tasti mostrati nella notch, cursori nella notch
+# aperta, rotellina sopra la notch = volume), al posto dei cursori del menu rapido: yes | no.
+NOTCH_SLIDERS="${NOTCH_SLIDERS:-yes}"
 # Widget sul desktop in alto a destra (orologio grande, meteo di WEATHER_LOCATION, calendario del mese): yes | no.
 DESKTOP_WIDGETS="${DESKTOP_WIDGETS:-yes}"
 # Animazioni morbide ma sobrie: durata in ms delle finestre (ingrandisci/schermo intero) e dei menu.
@@ -81,7 +87,7 @@ PREFLIGHT="${PREFLIGHT:-yes}"
 # =======================================================
 
 export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME GLASS TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
-export WALLPAPER LOCK_WALLPAPER NOTCH DESKTOP_WIDGETS WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
+export WALLPAPER LOCK_WALLPAPER NOTCH NOTCH_MEDIA NOTCH_SLIDERS DESKTOP_WIDGETS WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
 export DOCK_FAVORITES GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT EXTRA_APPS
 export DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT_TAG=setup

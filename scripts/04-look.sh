@@ -12,6 +12,8 @@ require_user
 
 THEME="${THEME:-light}"
 GLASS="${GLASS:-auto}"
+NOTCH_MEDIA="${NOTCH_MEDIA:-yes}"
+NOTCH_SLIDERS="${NOTCH_SLIDERS:-yes}"
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
 DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-40}"
@@ -503,9 +505,10 @@ configure_tweaks() {
   dset /org/gnome/shell/extensions/ding/start-corner "'top-right'"
   dset $p/notch-weather true
   dset $p/weather-location "'${WEATHER_LOCATION//\'/}'"
-  # niente musica né volume nella notch: per chi la usa poco sono distrazioni
-  dset $p/notch-music false
-  dset $p/notch-osd false
+  # musica nella notch quando suona qualcosa (copertina, barrette, comandi) e
+  # volume/luminosità nella notch al posto dei cursori del menu rapido
+  dset $p/notch-music "$(gv_bool "$NOTCH_MEDIA")"
+  dset $p/notch-osd "$(gv_bool "$NOTCH_SLIDERS")"
   dset $p/notch-battery true
   dset $p/panel-battery true
   # "Stile scuro" dal menu rapido o da Impostazioni: anche calendario, notifiche,
@@ -528,7 +531,7 @@ configure_tweaks() {
   local old; for old in dock-minimize-target dock-background-light dock-background-dark; do
     [[ -n "$(dconf read "$p/$old")" ]] && dconf reset "$p/$old"
   done
-  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, widget sul desktop=$DESKTOP_WIDGETS, stile $THEME (selettore Chiaro/Scuro/OLED/Glass nel menu rapido, Glass=$GLASS)"
+  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, musica=$NOTCH_MEDIA, volume/luminosità=$NOTCH_SLIDERS, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, widget sul desktop=$DESKTOP_WIDGETS, stile $THEME (selettore Chiaro/Scuro/OLED/Glass nel menu rapido, Glass=$GLASS)"
 }
 
 # ---------- sfondi e schermata di blocco ----------

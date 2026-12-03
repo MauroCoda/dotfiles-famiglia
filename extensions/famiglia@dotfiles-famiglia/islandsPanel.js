@@ -1317,6 +1317,7 @@ export class IslandsPanel {
         }
         this._onLevel('volume');
         this._onLevel('brightness');
+        this._hideQsSliders();
 
         const self = this;
         const kindOf = icon => {
@@ -1347,7 +1348,52 @@ export class IslandsPanel {
             a.connectObject('scroll-event', (_a, event) => this._onScroll(event), this._levelControls);
     }
 
+    // Volume e luminosità stanno nella notch: i due cursori del menu rapido
+    // spariscono. GNOME li rimette visibili da solo (uscita audio, sensore
+    // della luminosità): finché la funzione è accesa si rinascondono a ogni
+    // notify::visible; spegnendola tornano com'erano. Il menu rapido si prepara
+    // in modo asincrono: se non c'è ancora si riprova.
+    _hideQsSliders() {
+        const qs = Main.panel.statusArea.quickSettings;
+        const items = [qs?._volumeOutput, qs?._brightness]
+            .flatMap(ind => ind?.quickSettingsItems ?? []);
+        if (items.length < 2) {
+            this._qsSliderRetry = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+                this._qsSliderRetry = 0;
+                if (this._levelControls)
+                    this._hideQsSliders();
+                return GLib.SOURCE_REMOVE;
+            });
+            return;
+        }
+        this._qsSliders = items;
+        for (const item of items) {
+            item._dotfilesWasVisible = item.visible;
+            item.visible = false;
+            item.connectObject('notify::visible', () => {
+                if (item.visible) {
+                    item._dotfilesWasVisible = true;
+                    item.visible = false;
+                }
+            }, this);
+        }
+    }
+
+    _showQsSliders() {
+        if (this._qsSliderRetry)
+            GLib.source_remove(this._qsSliderRetry);
+        this._qsSliderRetry = 0;
+        for (const item of this._qsSliders ?? []) {
+            item.disconnectObject(this);
+            if (item._dotfilesWasVisible)
+                item.visible = true;
+            delete item._dotfilesWasVisible;
+        }
+        this._qsSliders = null;
+    }
+
     _stopOsd() {
+        this._showQsSliders();
         this._osdInjections?.clear();
         this._osdInjections = null;
         const widget = this._widget;

@@ -8,8 +8,12 @@ foto, documenti.
 - **Quattro stili**, scelti dal pulsante **"Stile"** nel menu rapido e applicati subito, senza uscire dalla sessione:
   **Chiaro** (default), **Scuro**, **OLED** (nero puro per menu, calendario, widget, dock e app) e **Glass**
   (pannelli velati e sfocati stile macOS, solo sui PC che lo reggono). **Testi più grandi** e **puntatore grande**, font Inter.
-- **Dock in basso** (Ubuntu Dock) con le app preferite e il cestino; **notch** in alto con data, ora e meteo
-  (Lugano); clic sulla notch = calendario.
+- **Dock in basso** (Ubuntu Dock) con le app preferite e il cestino; ricompare appena il mouse tocca il bordo
+  in basso (anche via Desktop remoto), resta nascosto nei video a schermo intero.
+- **Notch** in alto con data, ora e meteo (Lugano); clic sulla notch = calendario. Quando suona qualcosa
+  (Spotify, browser…) copertina e barrette, e nella notch aperta indietro / play-pausa / avanti. **Volume e
+  luminosità** stanno nella notch (barra al cambio, cursori nella notch aperta, rotellina = volume) invece che
+  nel menu rapido.
 - **Widget sul desktop** stile macOS: orologio grande, meteo e calendario del mese, chiari o scuri
   con lo stile. Si spostano col mouse; doppio clic apre Orologi, Meteo o Calendario; col tasto destro "Ripristina posizione" e "Nascondi". Quelli
   nascosti si rimettono con "Mostra i widget" nel calendario che si apre dall'orologio in alto.
@@ -64,6 +68,8 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `DOCK_ICON_SIZE` | `40` | px, da `16` a `128` (`48` = grandi, `64` = molto grandi) |
 | `WALLPAPER`, `LOCK_WALLPAPER` | secondo il tema | `lago.jpg` `alba.jpg` `prato.jpg` `notte.jpg` |
 | `NOTCH`, `WEATHER_LOCATION` | `yes`, `Lugano` | |
+| `NOTCH_MEDIA` | `yes` | `yes` · `no`: musica nella notch quando suona qualcosa (copertina, barrette, indietro/play/avanti) |
+| `NOTCH_SLIDERS` | `yes` | `yes` · `no`: volume e luminosità nella notch, tolti dal menu rapido |
 | `DESKTOP_WIDGETS` | `yes` | `yes` · `no` (orologio, meteo e calendario sul desktop) |
 | `DEFAULT_BROWSER` | `chrome` | `chrome` · `firefox` |
 | `WEBAPPS` | tutte | `whatsapp facebook instagram youtube onedrive onedrive-foto` |

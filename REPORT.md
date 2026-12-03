@@ -896,6 +896,42 @@ ridimensionabile massimizzata (dock nascosto da intellihide):
 **Nella sessione:** applicato subito. Ubuntu Dock legge le chiavi al volo; il secondo giro dello
 step non cambia nulla.
 
+## Modifica del 2026-12-03: musica, volume e luminosità nella notch
+
+**Cosa è acceso** (codice già presente in Famiglia Tweaks, prima spento da 04):
+- **`NOTCH_MEDIA=yes`** (chiave `notch-music`): quando un lettore MPRIS suona o è in pausa (Spotify,
+  Chrome, Firefox…), nella notch chiusa compaiono a sinistra la copertina tonda e a destra le
+  barrette dell'equalizzatore. Nella notch aperta: copertina grande, titolo, artista e indietro /
+  play-pausa / avanti.
+- **`NOTCH_SLIDERS=yes`** (chiave `notch-osd`): i cambi di volume e luminosità dai tasti si vedono
+  nella notch (icona più barra) al posto dell'OSD di GNOME. Nella notch aperta ci sono i cursori,
+  e la rotellina sopra la notch regola il volume.
+- Entrambe attive di default e controllate da `check_options`.
+
+**Tolti dal menu rapido** (`islandsPanel.js`, versione 10): con `notch-osd` attiva, i cursori del
+volume in uscita e della luminosità non compaiono più nel menu rapido.
+- GNOME li rimette visibili da solo (cambio dell'uscita audio, sensore della luminosità), quindi a
+  ogni `notify::visible` si rinascondono.
+- Spegnendo la funzione tornano com'erano: quello che GNOME aveva nascosto resta nascosto.
+- Resta il cursore del **microfono**, che GNOME mostra solo mentre un'app registra.
+
+**Prova nella shell isolata** con un lettore finto (`tests/mpris-finto.py`, MPRIS sul bus della
+prova, copertina generata) e screenshot:
+- **musica:** "Canzone di prova – Orchestra Famiglia" in riproduzione, con copertina; notch chiusa
+  con copertina e barrette verdi;
+- **notch aperta:** data, ora e meteo, cursore del volume, poi titolo, artista e i tre comandi;
+- **clic su "avanti":** il lettore riceve `Next` e la notch passa a "Seconda canzone – Coro di
+  prova";
+- **volume che cambia** (`osdWindowManager.showAll`, come fanno i tasti): la notch si apre in modo
+  `osd` con icona e barra al 60%;
+- **menu rapido:** cursore del volume (`OutputStreamSlider`) e della luminosità (`BrightnessItem`)
+  nascosti. Spegnendo `notch-osd` il volume torna; la luminosità resta nascosta, perché nella shell
+  di prova non c'è uno schermo con luminosità regolabile e GNOME l'aveva già nascosta;
+- **prova completa delle 8 estensioni:** superata; secondo giro dello step senza modifiche.
+
+**Nella sessione:** chiavi accese. La versione in esecuzione le legge al volo, quindi musica e
+volume nella notch sono attivi da subito. I cursori spariscono dal menu rapido dal prossimo accesso.
+
 ## Cosa non è stato provato
 
 - **La sessione reale dopo logout/login.** La VM era usata via RDP, quindi lingua, tema ed
