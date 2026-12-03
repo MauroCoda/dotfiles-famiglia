@@ -353,6 +353,13 @@ configure_simple() {
 # (senza ingrandimento), si nasconde solo quando una finestra lo copre, puntini
 # sotto le app aperte, cestino in fondo, niente dischi. Forma e ombre: CSS di
 # Famiglia Tweaks (stylesheet.css); colore del fondo: qui e in theme-follow.
+# Ricomparsa: appena il mouse tocca il bordo in basso (0,15 s), senza "pressione".
+# Con require-pressure-to-show il dock esce solo spingendo il mouse contro una
+# barriera, che conta il movimento relativo: via RDP o in una VM il puntatore
+# arriva in posizione assoluta, la pressione non si accumula e il dock sopra una
+# finestra massimizzata non tornava più. Senza pressione Ubuntu Dock controlla
+# il bordo (dwell) e, con autohide-in-fullscreen false, non esce sopra le
+# finestre a schermo intero (F11, video).
 configure_dock() {
   local d=/org/gnome/shell/extensions/dash-to-dock kv
   while read -r kv; do
@@ -364,6 +371,9 @@ dock-fixed false
 autohide true
 intellihide true
 intellihide-mode 'ALL_WINDOWS'
+require-pressure-to-show false
+show-delay 0.15
+autohide-in-fullscreen false
 dash-max-icon-size $DOCK_ICON_SIZE
 icon-size-fixed true
 show-trash true

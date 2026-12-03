@@ -867,6 +867,35 @@ Il secondo clic non avvia nessun trascinamento.
 **Nella sessione:** estensione aggiornata, visibile dal prossimo accesso. Meteo si installa con
 `./setup.sh 02` (sudo).
 
+## Modifica del 2026-12-03: il dock ricompare toccando il bordo (anche via RDP)
+
+**Problema.** Con una finestra massimizzata o a schermo intero, portando il mouse in basso il dock
+non ricompariva (provato via RDP).
+
+**Causa** (codice di Ubuntu Dock, `docking.js`):
+- con `require-pressure-to-show true` (il valore di Ubuntu) il dock nascosto esce solo quando il
+  mouse spinge contro una barriera di pressione;
+- la barriera conta il movimento *relativo* del puntatore oltre il bordo;
+- via RDP o in una VM il puntatore arriva in posizione *assoluta*: si ferma sul bordo e la
+  pressione non si accumula, quindi il dock non esce.
+
+**Correzione** (step "Dock" di 04):
+- `require-pressure-to-show false`: Ubuntu Dock usa allora il controllo del bordo (dwell). Il dock
+  esce appena il mouse tocca l'ultima riga in basso, dopo `show-delay` 0,15 s.
+- `autohide-in-fullscreen false`, esplicito: con il dwell, nelle finestre davvero a schermo intero
+  (F11, video) il dock non esce (`_dockDwellTimeout` lo controlla).
+
+**Prova nella shell isolata**, puntatore virtuale in posizione assoluta come via RDP, finestra
+ridimensionabile massimizzata (dock nascosto da intellihide):
+
+| | mouse al bordo, finestra massimizzata | mouse al bordo, schermo intero |
+|---|---|---|
+| prima (pressione) | dock **nascosto** (problema riprodotto) | nascosto |
+| ora (senza pressione) | dock **mostrato** (screenshot) | **nascosto** |
+
+**Nella sessione:** applicato subito. Ubuntu Dock legge le chiavi al volo; il secondo giro dello
+step non cambia nulla.
+
 ## Cosa non è stato provato
 
 - **La sessione reale dopo logout/login.** La VM era usata via RDP, quindi lingua, tema ed
