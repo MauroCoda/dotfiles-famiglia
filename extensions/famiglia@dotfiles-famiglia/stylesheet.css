@@ -406,7 +406,6 @@
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
 }
 .famiglia-widget-time { font-size: 50pt; font-weight: 700; font-feature-settings: "tnum"; }
-.famiglia-widget-date { font-size: 13pt; font-weight: 600; }
 .famiglia-widget-place { font-size: 13pt; font-weight: 700; }
 .famiglia-widget-weather-row { spacing: 14px; padding: 4px 0; }
 .famiglia-widget-weather-icon { color: #f5a623; }
@@ -631,3 +630,6 @@
   color: #1d1d1f;
   border: 1px solid rgba(255, 255, 255, 0.55);
 }
+
+/* orologio: solo l'ora (la data è nel calendario), scheda più bassa */
+.famiglia-widget-clock { padding-top: 8px; padding-bottom: 8px; }

@@ -11,7 +11,7 @@ foto, documenti.
 - **Dock in basso** (Ubuntu Dock) con le app preferite e il cestino; **notch** in alto con data, ora e meteo
   (Lugano); clic sulla notch = calendario.
 - **Widget sul desktop** stile macOS: orologio grande, meteo e calendario del mese, chiari o scuri
-  con lo stile. Si spostano col mouse; col tasto destro "Ripristina posizione" e "Nascondi". Quelli
+  con lo stile. Si spostano col mouse; doppio clic apre Orologi, Meteo o Calendario; col tasto destro "Ripristina posizione" e "Nascondi". Quelli
   nascosti si rimettono con "Mostra i widget" nel calendario che si apre dall'orologio in alto.
 - **Anteprima rapida** in File con la barra spaziatrice; cursori WhiteSur anche nel login.
 - Schermata di **blocco e di login** curate, **sfondi** propri e liberi.
@@ -117,7 +117,7 @@ Per vedere lo stato: `grep Prompt /etc/update-manager/release-upgrades`.
 setup.sh                 opzioni + esecuzione degli step in ordine, riepilogo finale
 scripts/lib.sh           funzioni comuni (log, step, apt, snap, gsettings/dconf, controllo opzioni)
 scripts/01-base.sh       aggiornamento, lingua italiana, cartelle in italiano, fuso, tastiera
-scripts/02-apps.sh       Chrome, Firefox, OnlyOffice (+ predefinito per i documenti), Flatpak/Flathub, Calendario, giochi
+scripts/02-apps.sh       Chrome, Firefox, OnlyOffice (+ predefinito per i documenti), Flatpak/Flathub, Calendario, Orologi, Meteo, giochi
 scripts/03-webapps.sh    app web con icona propria (Chrome --app)
 scripts/04-look.sh       tema WhiteSur, leggibilità, dock, notch, sfondo, blocco, estensioni (con prova e
                          protezione dai crash al logout)

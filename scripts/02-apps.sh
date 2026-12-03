@@ -152,6 +152,48 @@ install_calendar() {
   record OK "Calendario" "apt gnome-calendar ($(dpkg-query -W -f='${Version}' gnome-calendar))"
 }
 
+# Orologi e Meteo di GNOME: si aprono col doppio clic sui widget del desktop
+# (Famiglia Tweaks). In Meteo la località di WEATHER_LOCATION (la stessa della
+# notch e del widget), cercata nel database di GWeather e scritta solo se Meteo
+# non ha ancora nessuna località: quelle aggiunte a mano restano.
+install_clocks_weather() {
+  apt_install gnome-clocks gnome-weather
+  local loc="${WEATHER_LOCATION:-Lugano}" cur v
+  cur="$(gsettings get org.gnome.Weather locations 2>/dev/null || echo '?')"
+  if [[ "$cur" == '?' ]]; then
+    warn "Meteo: schema org.gnome.Weather assente, località non impostata"
+  elif [[ "$cur" != "@av []" && "$cur" != "[]" ]]; then
+    skip "Meteo: località già impostata"
+  elif v="$(python3 -I - "$loc" <<'PY'
+import sys
+import gi
+gi.require_version('GWeather', '4.0')
+from gi.repository import GWeather
+want = sys.argv[1].casefold()
+def walk(loc):
+    child = loc.next_child(None)
+    while child:
+        if child.get_level() == GWeather.LocationLevel.CITY and child.get_name().casefold() == want:
+            return child
+        hit = walk(child)
+        if hit:
+            return hit
+        child = loc.next_child(child)
+    return None
+hit = walk(GWeather.Location.get_world())
+if not hit:
+    sys.exit(1)
+print('[<' + hit.serialize().print_(True) + '>]')
+PY
+)"; then
+    gsettings set org.gnome.Weather locations "$v"
+    ok "Meteo: località $loc"
+  else
+    warn "Meteo: '$loc' non trovata nel database di GWeather, località da scegliere in Meteo"
+  fi
+  record OK "Orologi e Meteo" "apt gnome-clocks, gnome-weather (località $loc); doppio clic sui widget"
+}
+
 # Anteprima rapida in File: barra spaziatrice su un file (come Quick Look di macOS).
 install_quick_look() {
   apt_install gnome-sushi
@@ -179,6 +221,7 @@ step "OnlyOffice" install_onlyoffice
 step "OnlyOffice predefinito" configure_office_defaults
 step "Flatpak e Flathub" install_flatpak
 step "Calendario" install_calendar
+step "Orologi e Meteo" install_clocks_weather
 step "Anteprima rapida (gnome-sushi)" install_quick_look
 step "Giochi" install_games
 step "Space Cadet Pinball" install_pinball

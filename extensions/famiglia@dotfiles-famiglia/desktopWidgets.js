@@ -1,5 +1,5 @@
 // Widget sul desktop stile macOS (Sonoma):
-//   - orologio grande con la data per esteso;
+//   - orologio grande (solo l'ora: la data è già nel calendario);
 //   - meteo della località scelta (stessa fonte della notch: Open-Meteo, in italiano);
 //   - calendario del mese con oggi evidenziato nel colore d'accento.
 // Testi dalla lingua della sessione (GLib.DateTime), settimana dal giorno indicato
@@ -11,7 +11,8 @@
 // Ogni widget si trascina col mouse; al rilascio si aggancia a una griglia
 // invisibile di GRID px e la posizione resta salvata (chiave desktop-widgets-layout,
 // JSON {"clock": {"x": .., "y": .., "hidden": false}, ...} in px logici rispetto
-// all'area di lavoro del monitor principale). Tasto destro: "Ripristina posizione",
+// all'area di lavoro del monitor principale). Doppio clic: apre l'app del widget
+// (Orologi, Meteo, Calendario), senza disturbare il trascinamento. Tasto destro: "Ripristina posizione",
 // "Nascondi" e, se qualcuno è nascosto, "Mostra i widget nascosti".
 //
 // Livello: sopra la finestra delle icone di DING (tipo DESKTOP) e sotto tutte le
@@ -37,6 +38,12 @@ const WIDTH = 330;
 const GRID = 24;        // passo della griglia invisibile per l'aggancio
 const DRAG_THRESHOLD = 4;
 const ORDER = ['clock', 'weather', 'calendar'];
+// doppio clic su un widget: la sua app
+const APPS = {
+    clock: ['org.gnome.clocks.desktop', 'Orologi'],
+    weather: ['org.gnome.Weather.desktop', 'Meteo'],
+    calendar: ['org.gnome.Calendar.desktop', 'Calendario'],
+};
 // larghezza di una colonna di icone di DING (app/enums.js ICON_WIDTH + spaziatura)
 const DING_ICON_WIDTH = {tiny: 70, small: 90, standard: 120, large: 130};
 const DING_SCHEMA = 'org.gnome.shell.extensions.ding';
@@ -173,9 +180,7 @@ export class DesktopWidgets {
     _buildClock() {
         const c = card('clock');
         this._time = new St.Label({style_class: 'famiglia-widget-time', x_align: Clutter.ActorAlign.CENTER});
-        this._date = new St.Label({style_class: 'famiglia-widget-date', x_align: Clutter.ActorAlign.CENTER});
         c.add_child(this._time);
-        c.add_child(this._date);
         return c;
     }
 
@@ -311,6 +316,18 @@ export class DesktopWidgets {
         }
         if (button !== Clutter.BUTTON_PRIMARY)
             return Clutter.EVENT_PROPAGATE;
+        // doppio clic: secondo clic entro il tempo del doppio clic di GNOME, nello
+        // stesso punto, dopo un primo clic senza trascinamento. Apre l'app del
+        // widget e non inizia nessun trascinamento.
+        const last = this._lastClick;
+        const now = event.get_time();
+        const dbl = Clutter.Settings.get_default().double_click_time;
+        if (last && last.actor === actor && now - last.time <= dbl &&
+            Math.hypot(sx - last.x, sy - last.y) <= DRAG_THRESHOLD * 2) {
+            this._lastClick = null;
+            this._openApp(actor._famigliaName);
+            return Clutter.EVENT_STOP;
+        }
         this._drag = {actor, startX: sx, startY: sy, dx: sx - actor.x, dy: sy - actor.y, moved: false};
         this._grab = global.stage.grab(actor);
         return Clutter.EVENT_STOP;
@@ -336,6 +353,9 @@ export class DesktopWidgets {
         const d = this._drag;
         if (!d || d.actor !== actor || event.get_button() !== Clutter.BUTTON_PRIMARY)
             return Clutter.EVENT_PROPAGATE;
+        // un clic senza trascinamento può essere il primo di un doppio clic
+        const [sx, sy] = event.get_coords();
+        this._lastClick = d.moved ? null : {actor, time: event.get_time(), x: sx, y: sy};
         this._endDrag(d.moved);
         return Clutter.EVENT_STOP;
     }
@@ -358,6 +378,18 @@ export class DesktopWidgets {
         const [x, y] = this._clamp(d.actor, wa.x + gx * s, wa.y + gy * s);
         d.actor.ease({x, y, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         this._save(d.actor._famigliaName, {x: Math.round((x - wa.x) / s), y: Math.round((y - wa.y) / s)});
+    }
+
+    // doppio clic: l'app del widget (se manca, un avviso al posto del nulla)
+    _openApp(name) {
+        const [id, label] = APPS[name] ?? [];
+        if (!id)
+            return;
+        const app = Shell.AppSystem.get_default().lookup_app(id);
+        if (app)
+            app.activate();
+        else
+            Main.notify(`${label} non è installato`, 'Si installa con lo step delle app di Ubuntu Famiglia (./setup.sh 02).');
     }
 
     _openMenu(actor, x, y) {
@@ -409,8 +441,6 @@ export class DesktopWidgets {
         const now = GLib.DateTime.new_now_local();
         const h24 = this._iface.get_string('clock-format') !== '12h';
         this._time.text = now.format(h24 ? '%H:%M' : '%-l:%M');
-        const date = now.format('%A %-d %B');
-        this._date.text = date.charAt(0).toUpperCase() + date.slice(1);
         const day = now.format('%F');
         if (day !== this._day) {
             this._day = day;

@@ -830,6 +830,43 @@ per ogni stile:
 **Nella sessione:** applicato con lo stile attuale (Scuro). Selettore e stili nuovi si vedono dal
 prossimo accesso.
 
+## Modifica del 2026-12-03: orologio con la sola ora, doppio clic sui widget
+
+**Orologio.** Mostra solo l'ora, perché la data c'è già nel calendario. La scheda è più bassa: 100 px
+invece di 138.
+
+**Doppio clic su un widget** (Famiglia Tweaks versione 9):
+- calendario → GNOME Calendar (`org.gnome.Calendar`);
+- orologio → GNOME Orologi (`org.gnome.clocks`);
+- meteo → GNOME Meteo (`org.gnome.Weather`).
+- Se l'app manca, compare un avviso "… non è installato", invece di non succedere niente.
+
+**Come non disturba il trascinamento.** Vale come doppio clic solo un secondo clic:
+- entro il tempo del doppio clic di GNOME (`double-click-time`, qui 600 ms);
+- nello stesso punto (8 px);
+- dopo un primo clic **senza trascinamento**.
+
+Il secondo clic non avvia nessun trascinamento.
+
+**Step 02 "Orologi e Meteo":**
+- installa `gnome-clocks` e `gnome-weather` da apt (Orologi c'era già);
+- in Meteo scrive la località di `WEATHER_LOCATION` (Lugano), cercata nel database di GWeather e
+  serializzata come fa Meteo:
+  `[<(uint32 2, <('Lugano', 'LSZA', true, [(0.8028…, 0.1564…)], …)>)>]`, verificato come `av`
+  valido;
+- la scrive solo se Meteo non ha ancora località: quelle aggiunte a mano restano.
+
+**Prove nella shell isolata,** con mouse virtuale e screenshot:
+- doppio clic su orologio, meteo e calendario: aperte le tre app giuste;
+- trascinamento dell'orologio seguito subito da un clic: nessuna app aperta, posizione salvata e
+  agganciata alla griglia;
+- due clic a 1,3 s di distanza: nessuna app;
+- screenshot: orologio con la sola ora, più basso;
+- prova completa delle 8 estensioni: superata.
+
+**Nella sessione:** estensione aggiornata, visibile dal prossimo accesso. Meteo si installa con
+`./setup.sh 02` (sudo).
+
 ## Cosa non è stato provato
 
 - **La sessione reale dopo logout/login.** La VM era usata via RDP, quindi lingua, tema ed
