@@ -67,14 +67,14 @@ Le icone sono squircle sfumati in stile macOS, fatti qui, con il simbolo bianco 
 | Font | Inter 11 (`fonts-inter` di Ubuntu) |
 | Leggibilità | testo ×1.25 (`TEXT_SCALE`), puntatore 48 px (`CURSOR_SIZE`), icone grandi in File e sulla scrivania, doppio clic a 600 ms |
 | Semplicità | niente angolo attivo, una sola scrivania fissa, si parte dal desktop e non dalla panoramica. Menu rapido: quello di GNOME, senza aggiunte. App da esperto installate come dipendenze (ImageMagick) nascoste dalla griglia |
-| Dock | Dash2Dock Animated in basso, sfondo bianco velato col tema chiaro. Icone a 56 px (`DOCK_ICON_SIZE=0.38`), ingrandimento al passaggio del mouse `animation-magnify 0.27`. Ubuntu Dock è disattivato |
-| Ordine del dock | Chrome, Firefox, WhatsApp, Facebook, Instagram, YouTube, OneDrive, OnlyOffice, File, Impostazioni |
+| Dock | **Ubuntu Dock** (dal 2026-12-03, al posto di Dash2Dock Animated) in basso e staccato dai bordi, icone fisse da 40 px (`DOCK_ICON_SIZE=40`), senza ingrandimento, cestino, si nasconde quando una finestra lo copre. Fondo bianco velato col chiaro, grafite velato con lo scuro |
+| Ordine del dock | Chrome, Firefox, WhatsApp, Facebook, Instagram, YouTube, OneDrive, Calendario, OnlyOffice, File, Impostazioni, poi cestino e griglia delle app |
 | Notch | estensione della repo **Famiglia Tweaks**: isola nera al centro della barra con meteo, data e ora. Al passaggio del mouse si allarga (giorno, ora grande, meteo di **Lugano** con minima, massima e descrizione). Clic = calendario |
 | Animazioni | morbide e sobrie: finestre 250 ms, menu 200 ms (`WINDOW_ANIMATION_MS`, `MENU_ANIMATION_MS`) |
 | Sfondo | `lago.jpg` col tema chiaro, `notte.jpg` con quello scuro; gli altri sono in Impostazioni ▸ Aspetto |
 | Blocco | estensione della repo: sfondo sfocato, orologio grande, campo password a pillola. Schermo spento e blocco dopo 15 minuti |
 
-Estensioni attive (6): User Themes, Dash2Dock Animated, Blur my Shell, Just Perfection,
+Estensioni attive (6): User Themes, Ubuntu Dock (di sistema), Blur my Shell, Just Perfection,
 `famiglia@dotfiles-famiglia`, `lockscreen@dotfiles-famiglia`. Quelle di extensions.gnome.org sono
 nella versione per GNOME 50.
 
@@ -444,6 +444,66 @@ Prove:
 - Nella sessione: dimensione, ingrandimento e fondo scuro applicati; Calendario inserito nei
   preferiti dopo OneDrive senza toccare il resto (Facebook resta fuori come l'avevi lasciato).
   **Serve root per installarlo**: `./setup.sh 02`. Compare nel dock appena installato.
+
+## Modifica del 2026-12-03: Ubuntu Dock al posto di Dash2Dock
+
+Dash2Dock Animated faceva cadere gnome-shell al logout e non si può correggere in modo pulito (vedi
+la sezione precedente). Al suo posto ora c'è un altro dock.
+
+### Quale dock e perché
+
+**Ubuntu Dock** (`ubuntu-dock@ubuntu.com`, versione 105, pacchetto `gnome-shell-ubuntu-extensions`)
+invece di Dash to Dock da extensions.gnome.org. È la stessa base, ma Ubuntu Dock:
+- è già installato in Ubuntu 26.04;
+- è provato da Canonical con GNOME 50 per questa release;
+- si aggiorna con apt insieme alla shell.
+
+### Impostazioni (step 04-look)
+
+| | Dash2Dock (prima) | Ubuntu Dock (ora) |
+|---|---|---|
+| Posizione | in basso, staccato dai bordi | `dock-position BOTTOM`, `extend-height false` |
+| Icone | 40 px con ingrandimento | `dash-max-icon-size 40`, `icon-size-fixed true`: **niente ingrandimento** |
+| Nascondere | quando una finestra lo copre | `autohide`, `intellihide` con `ALL_WINDOWS` |
+| Cestino | no | `show-trash true` (dischi no) |
+| Fondo chiaro / scuro | `(1,1,1,0.45)` / `(0.11,0.11,0.13,0.55)` | `#ffffff` 0.45 / `#1c1c21` 0.55 (`transparency-mode FIXED`, `custom-background-color`) |
+| App aperte | puntini | `running-indicator-style DOTS` |
+
+- `DOCK_ICON_SIZE` ora è in px (default `40`, da 16 a 128).
+- **Forma e ombre** sono nel CSS di Famiglia Tweaks (`stylesheet.css`), sopra lo stile che WhiteSur
+  ha già per il dock: fondo con angoli da 22 px e ombra morbida, ombra sotto le icone.
+- **Cambio chiaro/scuro immediato**: `theme-follow` scrive `background-color` e
+  `background-opacity` di Ubuntu Dock. Le nuove chiavi `dock-color-*` e `dock-opacity-*` prendono il
+  posto di `dock-background-*`.
+- **Tolto anche `dockTarget.js`** (riduzione a icona verso il dock): Ubuntu Dock lo fa da sé.
+  Sono state ripulite le chiavi vecchie (`dock-minimize-target`, `dock-background-*`).
+- **Dash2Dock disinstallato**: lo step lo spegne, lo toglie dalle liste, cancella
+  `~/.local/share/gnome-shell/extensions/dash2dock-lite@icedman.github.com` e le sue impostazioni
+  dconf. Ubuntu Dock esce da `disabled-extensions`, dove lo metteva la versione di prima.
+- Prova di `preflight-shell.sh` e test: clic sulla prima icona di Ubuntu Dock. Ubuntu Dock non è
+  più disattivato nelle shell di prova.
+- **Rete di sicurezza** dei crash al logout: invariata.
+
+### Prove
+
+- Shell isolata, screenshot:
+  - dock in basso, 40 px, Calendario dopo OneDrive, cestino e griglia app in fondo, angoli
+    arrotondati;
+  - "Stile scuro" attivato: fondo grafite subito (`#1c1c21` 0.55); tornando al chiaro, di nuovo
+    `#ffffff` 0.45.
+- Prova completa delle estensioni dello step: 8 estensioni, shell di prova viva dopo 16 interazioni.
+- `tests/logout-loop.sh` con Ubuntu Dock: 6 chiusure su 6 pulite, senza errori "already disposed".
+- Secondo giro degli step: nessuna modifica.
+
+### Applicato nella sessione
+
+- Dash2Dock tolto, Ubuntu Dock attivo con le impostazioni sopra, fondo scuro perché "Stile scuro" è
+  attivo.
+- **Dal prossimo accesso**:
+  - il CSS di angoli e ombre;
+  - il nuovo `theme-follow`, perché la shell in esecuzione non ricarica il codice delle estensioni.
+- Fino ad allora il colore del dock con "Stile scuro" lo cambia un servizio temporaneo
+  (`famiglia-dock-temporaneo`, solo per questa sessione, non nella repo).
 
 ## Cosa non è stato provato
 

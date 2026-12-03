@@ -32,7 +32,7 @@ print([u for u in l if u not in sys.argv[1:]])" "$@")"
     dbus-run-session -- bash -c '
     echo "$DBUS_SESSION_BUS_ADDRESS" > "$1/addr"
     gsettings set org.gnome.shell enabled-extensions "$2"
-    gsettings set org.gnome.shell disabled-extensions "[\"ubuntu-dock@ubuntu.com\"]"
+    gsettings set org.gnome.shell disabled-extensions "@as []"
     gsettings set org.gnome.shell disable-user-extensions false
     gnome-shell --headless --unsafe-mode --virtual-monitor 1920x1080 --wayland-display "$3" &
     sp=$!; echo $sp > "$1/pid"; wait $sp; echo "rc=$?" > "$1/rc"

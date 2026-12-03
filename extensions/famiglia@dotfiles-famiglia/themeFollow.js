@@ -4,7 +4,7 @@
 // ma non tre cose che in Ubuntu Famiglia hanno un valore fisso:
 //   - tema della shell (User Themes): colori di calendario, notifiche, menu rapido;
 //   - tema GTK3 (org.gnome.desktop.interface gtk-theme): app più vecchie;
-//   - fondo del dock (Dash2Dock Animated, background-color).
+//   - fondo del dock (Ubuntu Dock: background-color e background-opacity).
 // A ogni cambio di color-scheme qui si scrive il valore chiaro o scuro di
 // ciascuna, preso dallo schema di Famiglia Tweaks (*-light / *-dark; vuoto = non
 // toccare). Shell, app GTK3 e dock si aggiornano subito, senza uscire dalla sessione.
@@ -16,7 +16,7 @@ import Gio from 'gi://Gio';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const USER_THEME_UUID = 'user-theme@gnome-shell-extensions.gcampax.github.com';
-const DASH2DOCK_UUID = 'dash2dock-lite@icedman.github.com';
+const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 
 // stesse cartelle in cui cercano User Themes e GTK
 function themeExists(name, file) {
@@ -30,7 +30,8 @@ function themeExists(name, file) {
 
 // Cosa cambia con lo stile. settings: funzione che restituisce il Gio.Settings
 // (null se l'estensione non c'è); key: chiave da scrivere; light/dark: chiavi di
-// Famiglia Tweaks col valore; type: tipo GVariant della chiave; valid: controllo.
+// Famiglia Tweaks col valore; type: tipo GVariant della chiave ('s' = testo così
+// com'è, altrimenti testo GVariant da leggere); valid: controllo.
 const TARGETS = [
     {
         name: 'tema della shell',
@@ -44,11 +45,19 @@ const TARGETS = [
         key: 'gtk-theme', light: 'gtk-theme-light', dark: 'gtk-theme-dark', type: 's',
         valid: v => themeExists(v.unpack(), ['gtk-3.0', 'gtk.css']),
     },
+    // Ubuntu Dock ricolora il fondo appena cambiano queste due chiavi (il suo
+    // schema è installato nel sistema)
     {
-        name: 'fondo del dock',
-        settings: self => self._extSettings(DASH2DOCK_UUID, 'org.gnome.shell.extensions.dash2dock-lite'),
-        key: 'background-color', light: 'dock-background-light', dark: 'dock-background-dark', type: '(dddd)',
-        valid: () => true,
+        name: 'colore del dock',
+        settings: self => self._systemSettings(DOCK_SCHEMA),
+        key: 'background-color', light: 'dock-color-light', dark: 'dock-color-dark', type: 's',
+        valid: v => /^#[0-9a-fA-F]{6}$/.test(v.unpack()),
+    },
+    {
+        name: 'opacità del dock',
+        settings: self => self._systemSettings(DOCK_SCHEMA),
+        key: 'background-opacity', light: 'dock-opacity-light', dark: 'dock-opacity-dark', type: 'd',
+        valid: v => v.unpack() >= 0 && v.unpack() <= 1,
     },
 ];
 
@@ -95,6 +104,18 @@ export class ThemeFollow {
         return settings;
     }
 
+    // Schema installato nel sistema (null se manca, per esempio senza Ubuntu Dock)
+    _systemSettings(schemaId) {
+        if (this._ext.has(schemaId))
+            return this._ext.get(schemaId);
+        const schema = Gio.SettingsSchemaSource.get_default().lookup(schemaId, true);
+        if (!schema)
+            return null;
+        const settings = new Gio.Settings({settings_schema: schema});
+        this._ext.set(schemaId, settings);
+        return settings;
+    }
+
     _sync() {
         const dark = this._iface.get_string('color-scheme') === 'prefer-dark';
         for (const t of TARGETS) {
@@ -110,7 +131,7 @@ export class ThemeFollow {
         const text = this._settings.get_string(dark ? t.dark : t.light);
         if (!text)
             return;
-        // stringhe semplici per i temi, testo GVariant per il colore del dock
+        // stringhe semplici per temi e colore, testo GVariant per l'opacità
         const value = t.type === 's'
             ? new GLib.Variant('s', text)
             : GLib.Variant.parse(new GLib.VariantType(t.type), text, null, null);

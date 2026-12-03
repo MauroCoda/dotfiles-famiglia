@@ -44,7 +44,7 @@ setsid env HOME="$FAKEHOME" \
   dbus-run-session -- bash -c '
   echo "$DBUS_SESSION_BUS_ADDRESS" > "$1"
   gsettings set org.gnome.shell enabled-extensions "$2"
-  gsettings set org.gnome.shell disabled-extensions "[\"ubuntu-dock@ubuntu.com\"]"
+  gsettings set org.gnome.shell disabled-extensions "@as []"
   gsettings set org.gnome.shell disable-user-extensions false
   for kv in ${4:-}; do dconf write "/org/gnome/shell/extensions/famiglia-tweaks/${kv%%=*}" "${kv#*=}"; done
   IFS=";" read -ra sets <<< "${5:-}"; for kv in "${sets[@]}"; do [[ -n "$kv" ]] && dconf write "${kv%%=*}" "${kv#*=}"; done

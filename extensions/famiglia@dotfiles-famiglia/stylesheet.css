@@ -375,3 +375,14 @@
   text-shadow: 0 0 6px rgba(255, 69, 58, 0.4);
 }
 
+
+/* Dock (Ubuntu Dock in basso): fondo molto arrotondato con un'ombra morbida e
+   ombra sotto le icone, come il dock di prima. I colori del fondo li mettono le
+   impostazioni del dock (theme-follow), qui solo forma e ombre. */
+#dashtodockContainer.bottom #dash .dash-background {
+  border-radius: 22px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+#dashtodockContainer #dash .overview-icon StIcon {
+  icon-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}

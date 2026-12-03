@@ -31,8 +31,8 @@ THEME="${THEME:-light}"
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 # Dimensione del puntatore del mouse in px (24 = normale, 32, 48 = grande, 64 = molto grande).
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
-# Dimensione delle icone del dock (Dash2Dock: 0.0 = automatica; da 0.1 a 1.0 = da piccole a molto grandi).
-DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-0.25}"
+# Dimensione delle icone del dock in px (Ubuntu Dock, fissa: 32 = piccole, 40, 48 = grandi, 64).
+DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-40}"
 # Sfondo del desktop e della schermata di blocco/login: file in assets/wallpapers/
 # (lago, alba, prato: chiari; notte: scuro). Vuoto = sfondo scelto in base al tema.
 WALLPAPER="${WALLPAPER:-}"

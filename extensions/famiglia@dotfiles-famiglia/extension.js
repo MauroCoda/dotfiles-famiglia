@@ -7,7 +7,6 @@
 //   window-animation   durata/curva uniforme per ingrandisci e schermo intero
 //   islands-panel      barra in alto a isole con la notch (data, ora, meteo)
 //   shell-animations   curve e durate uniformi per panoramica, griglia app, Alt+Tab
-//   dock-minimize-target riduzione a icona verso l'icona del dock (Dash2Dock)
 //   panel-battery      batteria con percentuale nella barra (solo portatili)
 //   theme-follow       tema della shell, tema GTK3 e fondo del dock che seguono lo stile scuro
 
@@ -21,7 +20,6 @@ import {WindowManager} from 'resource:///org/gnome/shell/ui/windowManager.js';
 
 import {IslandsPanel} from './islandsPanel.js';
 import {CURVES, ShellAnimations, retune} from './animations.js';
-import {DockMinimizeTarget} from './dockTarget.js';
 import {PanelBattery} from './panelBattery.js';
 import {ThemeFollow} from './themeFollow.js';
 
@@ -223,7 +221,6 @@ export default class FamigliaTweaksExtension extends Extension {
             'window-animation': new WindowAnimation(this._settings),
             'islands-panel': new IslandsPanel(this._settings),
             'shell-animations': new ShellAnimations(this._settings),
-            'dock-minimize-target': new DockMinimizeTarget(),
             'panel-battery': new PanelBattery(this._settings),
             'theme-follow': new ThemeFollow(this._settings),
         };

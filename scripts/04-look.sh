@@ -13,24 +13,27 @@ require_user
 THEME="${THEME:-light}"
 TEXT_SCALE="${TEXT_SCALE:-1.25}"
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
-DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-0.25}"
+DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-40}"
 NOTCH="${NOTCH:-yes}"
 WEATHER_LOCATION="${WEATHER_LOCATION:-Lugano}"
 WINDOW_ANIMATION_MS="${WINDOW_ANIMATION_MS:-250}"
 MENU_ANIMATION_MS="${MENU_ANIMATION_MS:-200}"
 LOGIN_STYLE="${LOGIN_STYLE:-famiglia}"
 PREFLIGHT="${PREFLIGHT:-yes}"
-DOCK_FAVORITES="${DOCK_FAVORITES-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
+DOCK_FAVORITES="${DOCK_FAVORITES-google-chrome.desktop firefox_firefox.desktop famiglia-whatsapp.desktop famiglia-facebook.desktop famiglia-instagram.desktop famiglia-youtube.desktop famiglia-onedrive.desktop org.gnome.Calendar.desktop onlyoffice-desktopeditors_onlyoffice-desktopeditors.desktop org.gnome.Nautilus.desktop org.gnome.Settings.desktop}"
 WALLPAPER_DIR="$HOME/.local/share/backgrounds/famiglia"
 
 SRC_DIR="$STATE_DIR/src"
 EXT_DIR="$HOME/.local/share/gnome-shell/extensions"
-DOCK_UUID=dash2dock-lite@icedman.github.com
+DOCK_UUID=ubuntu-dock@ubuntu.com
+DOCK_SCHEMA=org.gnome.shell.extensions.dash-to-dock
+# Dash2Dock Animated, il dock di prima: tolto (crash di gnome-shell al logout)
+OLD_DOCK_UUID=dash2dock-lite@icedman.github.com
 TWEAKS_UUID=famiglia@dotfiles-famiglia
-# Fondo del dock (Dash2Dock, RGBA da 0 a 1): bianco velato col chiaro (i puntini
-# della griglia app restano leggibili), grafite velato con lo scuro.
-DOCK_BG_LIGHT='(1.0, 1.0, 1.0, 0.45)'
-DOCK_BG_DARK='(0.11, 0.11, 0.13, 0.55)'
+# Fondo del dock: bianco velato col chiaro (i puntini della griglia app restano
+# leggibili), grafite velato con lo scuro. Colore e opacità come li vuole Ubuntu Dock.
+DOCK_COLOR_LIGHT='#ffffff'; DOCK_OPACITY_LIGHT=0.45
+DOCK_COLOR_DARK='#1c1c21'; DOCK_OPACITY_DARK=0.55
 LOCK_UUID=lockscreen@dotfiles-famiglia
 # Estensioni da attivare / da togliere in questo giro, e firma dell'ultimo
 # insieme che ha superato la prova in headless (vedi activate_extensions).
@@ -219,23 +222,34 @@ prepare_extensions() {
   skip "nulla da preparare"
 }
 
-# Il dock di Ubuntu andrebbe in conflitto con Dash2Dock: lo si disattiva, ma
-# solo se Dash2Dock è installato, per non lasciare il sistema senza dock.
-replace_ubuntu_dock() {
-  if [[ ! -f "$EXT_DIR/$DOCK_UUID/metadata.json" ]]; then
-    warn "Dash2Dock non installato: lascio attivo Ubuntu Dock"
-    record SKIP "Sostituzione Ubuntu Dock" "Dash2Dock non installato"
-    return 0
+# Dock: Ubuntu Dock, quello di Ubuntu (pacchetto gnome-shell-ubuntu-extensions,
+# provato con la versione di GNOME della release, aggiornato con apt). Fino al
+# 2026-12-03 c'era Dash2Dock Animated: faceva cadere gnome-shell al logout (vedi
+# REPORT.md); qui lo si toglie dove c'è ancora.
+use_ubuntu_dock() {
+  if [[ ! -f "/usr/share/gnome-shell/extensions/$DOCK_UUID/metadata.json" ]]; then
+    apt_install gnome-shell-ubuntu-extensions
   fi
-  if gsettings get org.gnome.shell disabled-extensions | grep -q "'ubuntu-dock@ubuntu.com'"; then
-    skip "Ubuntu Dock già disattivato"
-  elif [[ -d /usr/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com ]]; then
-    gsettings_list add org.gnome.shell disabled-extensions ubuntu-dock@ubuntu.com
-    gsettings_list remove org.gnome.shell enabled-extensions ubuntu-dock@ubuntu.com
-    gnome-extensions disable ubuntu-dock@ubuntu.com 2>/dev/null || true
-    ok "Ubuntu Dock disattivato (sostituito da Dash2Dock)"
+  # via Dash2Dock: spento, tolto dalla lista e cancellato con le sue impostazioni
+  if [[ -d "$EXT_DIR/$OLD_DOCK_UUID" ]] || gsettings get org.gnome.shell enabled-extensions | grep -q "'$OLD_DOCK_UUID'"; then
+    gnome-extensions disable "$OLD_DOCK_UUID" 2>/dev/null || true
+    gsettings_list remove org.gnome.shell enabled-extensions "$OLD_DOCK_UUID"
+    gsettings_list remove org.gnome.shell disabled-extensions "$OLD_DOCK_UUID"
+    rm -rf "${EXT_DIR:?}/$OLD_DOCK_UUID"
+    dconf reset -f /org/gnome/shell/extensions/dash2dock-lite/
+    echo "$OLD_DOCK_UUID" >> "$DROPPED_FILE"
+    ok "Dash2Dock Animated disinstallato"
+  else
+    skip "Dash2Dock Animated non c'è"
   fi
-  record OK "Sostituzione Ubuntu Dock" "Ubuntu Dock disattivato, Dash2Dock al suo posto"
+  # Ubuntu Dock attivo: fuori da disabled-extensions (dove lo metteva la versione
+  # di prima), dentro enabled-extensions (così lo prova anche la shell headless)
+  if gsettings get org.gnome.shell disabled-extensions | grep -q "'$DOCK_UUID'"; then
+    gsettings_list remove org.gnome.shell disabled-extensions "$DOCK_UUID"
+    ok "Ubuntu Dock riattivato"
+  fi
+  gsettings_list add org.gnome.shell enabled-extensions "$DOCK_UUID"
+  record OK "Ubuntu Dock" "dock di sistema attivo; Dash2Dock Animated tolto"
 }
 
 # ---------- impostazioni ----------
@@ -290,48 +304,48 @@ configure_simple() {
   record OK "Semplicità" "niente angolo attivo, una sola scrivania, desktop all'avvio"
 }
 
-# Dash2Dock Animated: in basso, icone che si ingrandiscono al passaggio del mouse
-# (come macOS), si nasconde solo quando una finestra lo copre, puntini sotto le
-# app aperte. Nessun cestino né dischi nel dock.
+# Ubuntu Dock: in basso, staccato dai bordi, icone da DOCK_ICON_SIZE px fisse
+# (senza ingrandimento), si nasconde solo quando una finestra lo copre, puntini
+# sotto le app aperte, cestino in fondo, niente dischi. Forma e ombre: CSS di
+# Famiglia Tweaks (stylesheet.css); colore del fondo: qui e in theme-follow.
 configure_dock() {
-  local d=/org/gnome/shell/extensions/dash2dock-lite kv
+  local d=/org/gnome/shell/extensions/dash-to-dock kv
   while read -r kv; do
     [[ -n "$kv" ]] && dset "$d/${kv%% *}" "${kv#* }"
-  done <<D2DL
-dock-location 0
-icon-size $DOCK_ICON_SIZE
-shrink-icons true
-icon-spacing 0.4
-dock-padding 0.5
-border-radius 3.0
-icon-border-radius 3.0
-icon-shadow true
-animate-icons true
-animation-type 0
-animation-magnify 0.19
-animation-spread 0.7
-animation-rise 0.2
-animation-bounce-height 0.5
-autohide-dash true
-autohide-dodge true
-autohide-speed 0.5
-pressure-sense false
-running-indicator-style 1
-apps-icon true
-trash-icon false
-mounted-icon false
-D2DL
-  # fondo del dock secondo il tema scelto (poi lo cambia theme-follow al clic su "Stile scuro")
+  done <<UDOCK
+dock-position 'BOTTOM'
+extend-height false
+dock-fixed false
+autohide true
+intellihide true
+intellihide-mode 'ALL_WINDOWS'
+dash-max-icon-size $DOCK_ICON_SIZE
+icon-size-fixed true
+show-trash true
+show-mounts false
+show-show-apps-button true
+show-apps-at-top false
+running-indicator-style 'DOTS'
+apply-custom-theme false
+custom-theme-shrink true
+transparency-mode 'FIXED'
+custom-background-color true
+multi-monitor false
+disable-overview-on-startup true
+UDOCK
   # fondo secondo lo stile attivo (apply_settings l'ha già messo da THEME; se poi
   # l'utente ha scelto "Stile scuro", Famiglia Tweaks lo segue: non va ribaltato)
-  if [[ "$(gsettings get org.gnome.desktop.interface color-scheme)" != "'prefer-dark'" ]]; then dset $d/background-color "$DOCK_BG_LIGHT"
-  else dset $d/background-color "$DOCK_BG_DARK"; fi
-  # Blur my Shell: con Dash2Dock il suo componente "dash-to-dock" non serve (il
-  # dock ha la sua sfocatura); col notch il pannello resta trasparente.
+  if [[ "$(gsettings get org.gnome.desktop.interface color-scheme)" != "'prefer-dark'" ]]; then
+    dset $d/background-color "'$DOCK_COLOR_LIGHT'"; dset $d/background-opacity "$DOCK_OPACITY_LIGHT"
+  else
+    dset $d/background-color "'$DOCK_COLOR_DARK'"; dset $d/background-opacity "$DOCK_OPACITY_DARK"
+  fi
+  # Blur my Shell: niente sfocatura sul dock (il fondo velato basta e resta del
+  # colore scelto); col notch il pannello resta trasparente.
   dset /org/gnome/shell/extensions/blur-my-shell/dash-to-dock/blur false
   if [[ "$NOTCH" == yes ]]; then dset /org/gnome/shell/extensions/blur-my-shell/panel/blur false
   else dreset /org/gnome/shell/extensions/blur-my-shell/panel/blur; fi
-  record OK "Dock" "Dash2Dock in basso, ingrandimento al passaggio del mouse, icone $DOCK_ICON_SIZE"
+  record OK "Dock" "Ubuntu Dock in basso, icone $DOCK_ICON_SIZE px, cestino, senza ingrandimento"
 }
 
 # Preferiti del dock: esattamente DOCK_FAVORITES, nell'ordine dato, saltando le
@@ -427,7 +441,6 @@ configure_tweaks() {
     dset $p/window-animation false
   fi
   dset $p/shell-animations true
-  dset $p/dock-minimize-target true
   dset $p/islands-panel "$(gv_bool "$NOTCH")"
   dset $p/notch-weather true
   dset $p/weather-location "'${WEATHER_LOCATION//\'/}'"
@@ -442,9 +455,15 @@ configure_tweaks() {
   dset $p/shell-theme-dark "'WhiteSur-Dark'"
   dset $p/gtk-theme-light "'WhiteSur-Light'"
   dset $p/gtk-theme-dark "'WhiteSur-Dark'"
-  dset $p/dock-background-light "'$DOCK_BG_LIGHT'"
-  dset $p/dock-background-dark "'$DOCK_BG_DARK'"
+  dset $p/dock-color-light "'$DOCK_COLOR_LIGHT'"
+  dset $p/dock-color-dark "'$DOCK_COLOR_DARK'"
+  dset $p/dock-opacity-light "'$DOCK_OPACITY_LIGHT'"
+  dset $p/dock-opacity-dark "'$DOCK_OPACITY_DARK'"
   dset $p/theme-follow true
+  # chiavi del dock di prima (Dash2Dock), non più nello schema
+  local old; for old in dock-minimize-target dock-background-light dock-background-dark; do
+    [[ -n "$(dconf read "$p/$old")" ]] && dconf reset "$p/$old"
+  done
   record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, menu, app GTK3 e dock chiari/scuri secondo lo stile"
 }
 
@@ -625,9 +644,7 @@ step "Preparazione estensioni" prepare_extensions
 # User Themes: necessaria per applicare il tema WhiteSur alla shell (pannello, menu).
 step "User Themes" install_extension user-theme@gnome-shell-extensions.gcampax.github.com "User Themes" \
   "nessuna: senza, il tema WhiteSur vale solo per le finestre e non per la shell"
-step "Dash2Dock Animated" install_extension "$DOCK_UUID" "Dash2Dock Animated" \
-  "Ubuntu Dock (resta attivo, senza ingrandimento)"
-step "Sostituzione Ubuntu Dock" replace_ubuntu_dock
+step "Ubuntu Dock (al posto di Dash2Dock)" use_ubuntu_dock
 step "Blur my Shell" install_extension blur-my-shell@aunetx "Blur my Shell" \
   "nessuna: il tema WhiteSur ha già pannello e menu semitrasparenti"
 step "Just Perfection" install_extension just-perfection-desktop@just-perfection "Just Perfection" \

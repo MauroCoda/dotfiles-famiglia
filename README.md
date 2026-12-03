@@ -6,7 +6,7 @@ foto, documenti.
 
 - **Italiano** con formati svizzeri (`it_CH`), ora di Zurigo, tastiera svizzera (`ch` o `ch-fr`).
 - **Tema chiaro** (opzione scuro; "Stile scuro" dal menu rapido scurisce subito anche menu e calendario), **testi più grandi** e **puntatore grande**, font Inter.
-- **Dock in basso** con ingrandimento delle icone; **notch** in alto con data, ora e meteo
+- **Dock in basso** (Ubuntu Dock) con le app preferite e il cestino; **notch** in alto con data, ora e meteo
   (Lugano); clic sulla notch = calendario.
 - Schermata di **blocco e di login** curate, **sfondi** propri e liberi.
 - **App**: Google Chrome, Firefox, OnlyOffice (simile a Microsoft Office), Calendario, i giochi nella
@@ -50,7 +50,7 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `THEME` | `light` | `light` · `dark` |
 | `TEXT_SCALE` | `1.25` | da `0.5` a `3` (1.0 = normale) |
 | `CURSOR_SIZE` | `48` | px (24 = normale) |
-| `DOCK_ICON_SIZE` | `0.25` (40 px) | da `0.0` (automatico) a `1.0`; `0.38` = 56 px, `0.5` = 72 px |
+| `DOCK_ICON_SIZE` | `40` | px, da `16` a `128` (`48` = grandi, `64` = molto grandi) |
 | `WALLPAPER`, `LOCK_WALLPAPER` | secondo il tema | `lago.jpg` `alba.jpg` `prato.jpg` `notte.jpg` |
 | `NOTCH`, `WEATHER_LOCATION` | `yes`, `Lugano` | |
 | `DEFAULT_BROWSER` | `chrome` | `chrome` · `firefox` |
@@ -88,7 +88,8 @@ REPORT.md                cosa fa ogni step, prove fatte, passi manuali
 
 - Temi, icone e cursori [WhiteSur](https://github.com/vinceliuice) di Vince Liuice (scaricati da
   GitHub durante il setup, non inclusi qui).
-- Estensioni da extensions.gnome.org: User Themes, Dash2Dock Animated, Blur my Shell, Just Perfection.
+- Estensioni da extensions.gnome.org: User Themes, Blur my Shell, Just Perfection. Dock: Ubuntu Dock,
+  quello di sistema.
 - Simboli delle app web da [Simple Icons](https://simpleicons.org) (CC0 1.0); i marchi appartengono
   ai rispettivi proprietari e sono usati solo per riconoscere le app.
 - Sfondi generati da `scripts/tools/genera-sfondi.py` (nessuna immagine di terzi).

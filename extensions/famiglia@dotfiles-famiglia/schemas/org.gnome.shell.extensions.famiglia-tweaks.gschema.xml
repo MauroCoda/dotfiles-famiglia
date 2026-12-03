@@ -62,17 +62,13 @@
       <default>false</default>
       <summary>Volume e luminosità nella notch: al posto dell'OSD di GNOME, slider nel widget aperto, rotellina sopra la notch per il volume</summary>
     </key>
-    <key name="dock-minimize-target" type="b">
-      <default>false</default>
-      <summary>Riduzione a icona verso l'icona dell'app in Dash2Dock (geometria dell'icona sulla finestra)</summary>
-    </key>
     <key name="panel-battery" type="b">
       <default>false</default>
       <summary>Batteria sempre visibile nella barra in alto (icona col livello e percentuale, colori della notch), prima delle icone di stato</summary>
     </key>
     <key name="theme-follow" type="b">
       <default>false</default>
-      <summary>Aspetto che segue lo stile scuro: a ogni cambio di color-scheme imposta tema della shell (User Themes), tema GTK3 e fondo del dock (Dash2Dock) dalle chiavi *-light / *-dark</summary>
+      <summary>Aspetto che segue lo stile scuro: a ogni cambio di color-scheme imposta tema della shell (User Themes), tema GTK3 e fondo del dock (Ubuntu Dock: colore e opacità) dalle chiavi *-light / *-dark</summary>
     </key>
     <key name="shell-theme-light" type="s">
       <default>''</default>
@@ -90,13 +86,21 @@
       <default>''</default>
       <summary>Tema GTK3 con lo stile scuro (vuoto = non cambiare)</summary>
     </key>
-    <key name="dock-background-light" type="s">
+    <key name="dock-color-light" type="s">
       <default>''</default>
-      <summary>Fondo del dock con lo stile chiaro, come testo GVariant (dddd) RGBA da 0 a 1, es. '(1.0, 1.0, 1.0, 0.45)' (vuoto = non cambiare)</summary>
+      <summary>Colore del fondo del dock (Ubuntu Dock) con lo stile chiaro, es. '#ffffff' (vuoto = non cambiare)</summary>
     </key>
-    <key name="dock-background-dark" type="s">
+    <key name="dock-color-dark" type="s">
       <default>''</default>
-      <summary>Fondo del dock con lo stile scuro, come testo GVariant (dddd) RGBA da 0 a 1 (vuoto = non cambiare)</summary>
+      <summary>Colore del fondo del dock (Ubuntu Dock) con lo stile scuro, es. '#1c1c21' (vuoto = non cambiare)</summary>
+    </key>
+    <key name="dock-opacity-light" type="s">
+      <default>''</default>
+      <summary>Opacità del fondo del dock con lo stile chiaro, da 0 a 1 come testo, es. '0.45' (vuoto = non cambiare)</summary>
+    </key>
+    <key name="dock-opacity-dark" type="s">
+      <default>''</default>
+      <summary>Opacità del fondo del dock con lo stile scuro, da 0 a 1 come testo, es. '0.55' (vuoto = non cambiare)</summary>
     </key>
   </schema>
 </schemalist>
