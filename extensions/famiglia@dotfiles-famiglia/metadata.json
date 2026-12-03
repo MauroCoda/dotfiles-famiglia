@@ -1,9 +1,9 @@
 {
   "uuid": "famiglia@dotfiles-famiglia",
   "name": "Famiglia Tweaks",
-  "description": "Ubuntu Famiglia: barra in alto a isole con la notch (data, ora, meteo), animazioni morbide e sobrie di menu, finestre e panoramica, batteria con percentuale, menu, app GTK3 e dock chiari o scuri secondo lo stile scelto. Scritta per la repo dotfiles-famiglia.",
+  "description": "Ubuntu Famiglia: barra in alto a isole con la notch (data, ora, meteo), animazioni morbide e sobrie di menu, finestre e panoramica, batteria con percentuale, widget sul desktop (orologio, meteo, calendario), menu, app GTK3 e dock chiari o scuri secondo lo stile scelto. Scritta per la repo dotfiles-famiglia.",
   "shell-version": ["50"],
   "settings-schema": "org.gnome.shell.extensions.famiglia-tweaks",
   "url": "https://github.com/MauroCoda/dotfiles-famiglia",
-  "version": 4
+  "version": 5
 }

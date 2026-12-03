@@ -152,6 +152,12 @@ install_calendar() {
   record OK "Calendario" "apt gnome-calendar ($(dpkg-query -W -f='${Version}' gnome-calendar))"
 }
 
+# Anteprima rapida in File: barra spaziatrice su un file (come Quick Look di macOS).
+install_quick_look() {
+  apt_install gnome-sushi
+  record OK "Anteprima rapida" "apt gnome-sushi: barra spaziatrice in File"
+}
+
 configure_browser() {
   local id
   case "$DEFAULT_BROWSER" in
@@ -173,6 +179,7 @@ step "OnlyOffice" install_onlyoffice
 step "OnlyOffice predefinito" configure_office_defaults
 step "Flatpak e Flathub" install_flatpak
 step "Calendario" install_calendar
+step "Anteprima rapida (gnome-sushi)" install_quick_look
 step "Giochi" install_games
 step "Space Cadet Pinball" install_pinball
 step "Cartella Giochi" configure_games_folder

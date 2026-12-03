@@ -136,25 +136,47 @@ configure_quiet() {
   gset $un notify-ubuntu-advantage-available false
   hide_autostart update-notifier.desktop
   hide_autostart ubuntu-advantage-notification.desktop
-  # nessun invito a passare a una nuova versione di Ubuntu (lo decide chi fa assistenza)
-  local ru=/etc/update-manager/release-upgrades
-  if [[ -f $ru ]]; then
-    if grep -qx 'Prompt=never' $ru; then skip "$ru già Prompt=never"
-    else sudo sed -i 's/^Prompt=.*/Prompt=never/' $ru; ok "$ru: Prompt=never"; fi
-  fi
   # apport: niente finestre "si è verificato un errore interno"
   if [[ -f /etc/default/apport ]]; then
     if grep -qx 'enabled=0' /etc/default/apport; then skip "apport già disattivato"
     else sudo sed -i 's/^enabled=.*/enabled=0/' /etc/default/apport; ok "apport disattivato"; fi
     systemctl is-active apport.service >/dev/null 2>&1 && sudo systemctl disable --now apport.service >/dev/null 2>&1 || true
   fi
-  record OK "Nessuna richiesta" "update-notifier e avvisi Ubuntu Pro spenti, nessun invito a nuove versioni, apport spento"
+  record OK "Nessuna richiesta" "update-notifier e avvisi Ubuntu Pro spenti, apport spento"
 }
+
+# Nessun passaggio alla versione successiva di Ubuntu (per esempio 26.04 -> 28.04):
+# Prompt=never in /etc/update-manager/release-upgrades, così né update-manager né
+# do-release-upgrade la propongono. Lo decide chi fa assistenza (README, "Passare
+# alla LTS successiva"). Gli aggiornamenti della versione installata (sicurezza e
+# correzioni, unattended-upgrades) non c'entrano e restano automatici.
+# Vale anche con AUTO_UPDATES=no.
+RELEASE_UPGRADES=/etc/update-manager/release-upgrades
+block_release_upgrade() {
+  if [[ -f $RELEASE_UPGRADES ]] && grep -qx 'Prompt=never' $RELEASE_UPGRADES; then
+    skip "$RELEASE_UPGRADES già Prompt=never"
+  elif [[ -f $RELEASE_UPGRADES ]] && grep -q '^Prompt=' $RELEASE_UPGRADES; then
+    sudo sed -i 's/^Prompt=.*/Prompt=never/' $RELEASE_UPGRADES
+    ok "$RELEASE_UPGRADES: Prompt=never"
+  elif [[ -f $RELEASE_UPGRADES ]] && grep -q '^\[DEFAULT\]' $RELEASE_UPGRADES; then
+    sudo sed -i '/^\[DEFAULT\]/a Prompt=never' $RELEASE_UPGRADES
+    ok "$RELEASE_UPGRADES: aggiunto Prompt=never"
+  else
+    sudo install -d -m 0755 "$(dirname $RELEASE_UPGRADES)"
+    printf '[DEFAULT]\nPrompt=never\n' | sudo tee -a $RELEASE_UPGRADES >/dev/null
+    ok "$RELEASE_UPGRADES creato con Prompt=never"
+  fi
+  if ! grep -qx 'Prompt=never' $RELEASE_UPGRADES; then
+    err "$RELEASE_UPGRADES non contiene Prompt=never"; return 1
+  fi
+  record OK "Nuova versione di Ubuntu" "mai proposta (Prompt=never); aggiornamenti della versione installata invariati"
+}
+step "Nessun passaggio alla versione successiva" block_release_upgrade
 
 if [[ "$AUTO_UPDATES" != yes ]]; then
   skip "aggiornamenti automatici (AUTO_UPDATES=$AUTO_UPDATES)"
   record SKIP "Aggiornamenti automatici" "AUTO_UPDATES=no: configurazione di Ubuntu invariata"
-  exit 0
+  exit $(( ${STEP_FAILURES:-0} > 0 ))
 fi
 step "Aggiornamenti apt" configure_apt_updates
 step "Aggiornamenti snap" configure_snap_updates

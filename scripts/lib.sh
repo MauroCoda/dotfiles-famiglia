@@ -251,7 +251,7 @@ check_options() {
   case "${DEFAULT_BROWSER:-chrome}" in chrome|firefox) ;; *) _opt "DEFAULT_BROWSER deve essere chrome o firefox (è '$DEFAULT_BROWSER')" ;; esac
   case "${LOGIN_STYLE:-famiglia}" in famiglia|default) ;; *) _opt "LOGIN_STYLE deve essere famiglia o default (è '$LOGIN_STYLE')" ;; esac
   case "${PREFLIGHT:-yes}" in yes|always|no) ;; *) _opt "PREFLIGHT deve essere yes, always o no (è '$PREFLIGHT')" ;; esac
-  for v in NOTCH GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN; do
+  for v in NOTCH DESKTOP_WIDGETS GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN; do
     [[ "${!v:-no}" == yes || "${!v:-no}" == no ]] || _opt "$v deve essere yes o no (è '${!v}')"
   done
   [[ "${TEXT_SCALE:-1.25}" =~ ^[0-9]+(\.[0-9]+)?$ ]] && python3 -I -c 'import sys; sys.exit(0 if 0.5 <= float(sys.argv[1]) <= 3 else 1)' "${TEXT_SCALE:-1.25}" \

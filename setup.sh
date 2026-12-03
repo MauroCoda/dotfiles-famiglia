@@ -40,6 +40,8 @@ LOCK_WALLPAPER="${LOCK_WALLPAPER:-}"
 # Notch in alto al centro (data, ora e meteo; clic = calendario): yes | no (barra normale di GNOME).
 NOTCH="${NOTCH:-yes}"
 WEATHER_LOCATION="${WEATHER_LOCATION:-Lugano}"
+# Widget sul desktop in alto a destra (orologio grande, meteo di WEATHER_LOCATION, calendario del mese): yes | no.
+DESKTOP_WIDGETS="${DESKTOP_WIDGETS:-yes}"
 # Animazioni morbide ma sobrie: durata in ms delle finestre (ingrandisci/schermo intero) e dei menu.
 WINDOW_ANIMATION_MS="${WINDOW_ANIMATION_MS:-250}"
 MENU_ANIMATION_MS="${MENU_ANIMATION_MS:-200}"
@@ -68,7 +70,7 @@ PREFLIGHT="${PREFLIGHT:-yes}"
 # =======================================================
 
 export LOCALE TIMEZONE KEYBOARD DEFAULT_BROWSER WEBAPPS THEME TEXT_SCALE CURSOR_SIZE DOCK_ICON_SIZE
-export WALLPAPER LOCK_WALLPAPER NOTCH WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
+export WALLPAPER LOCK_WALLPAPER NOTCH DESKTOP_WIDGETS WEATHER_LOCATION WINDOW_ANIMATION_MS MENU_ANIMATION_MS LOGIN_STYLE
 export DOCK_FAVORITES GAMES AUTO_UPDATES REMOTE_ASSIST RDP_ALLOW_LAN PREFLIGHT
 export DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT_TAG=setup

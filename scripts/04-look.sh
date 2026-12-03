@@ -15,6 +15,7 @@ TEXT_SCALE="${TEXT_SCALE:-1.25}"
 CURSOR_SIZE="${CURSOR_SIZE:-48}"
 DOCK_ICON_SIZE="${DOCK_ICON_SIZE:-40}"
 NOTCH="${NOTCH:-yes}"
+DESKTOP_WIDGETS="${DESKTOP_WIDGETS:-yes}"
 WEATHER_LOCATION="${WEATHER_LOCATION:-Lugano}"
 WINDOW_ANIMATION_MS="${WINDOW_ANIMATION_MS:-250}"
 MENU_ANIMATION_MS="${MENU_ANIMATION_MS:-200}"
@@ -442,6 +443,12 @@ configure_tweaks() {
   fi
   dset $p/shell-animations true
   dset $p/islands-panel "$(gv_bool "$NOTCH")"
+  # widget sul desktop in alto a destra; le icone del desktop (DING) partono
+  # allora dall'angolo in alto a sinistra, così non finiscono dietro i widget
+  dset $p/desktop-widgets "$(gv_bool "$DESKTOP_WIDGETS")"
+  if [[ "$DESKTOP_WIDGETS" == yes ]]; then
+    dset /org/gnome/shell/extensions/ding/start-corner "'top-left'"
+  fi
   dset $p/notch-weather true
   dset $p/weather-location "'${WEATHER_LOCATION//\'/}'"
   # niente musica né volume nella notch: per chi la usa poco sono distrazioni
@@ -464,7 +471,7 @@ configure_tweaks() {
   local old; for old in dock-minimize-target dock-background-light dock-background-dark; do
     [[ -n "$(dconf read "$p/$old")" ]] && dconf reset "$p/$old"
   done
-  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, menu, app GTK3 e dock chiari/scuri secondo lo stile"
+  record OK "Famiglia Tweaks" "notch=$NOTCH (data, ora, meteo $WEATHER_LOCATION, clic = calendario), menu ${MENU_ANIMATION_MS} ms, finestre ${WINDOW_ANIMATION_MS} ms, batteria nella barra, widget sul desktop=$DESKTOP_WIDGETS, menu, app GTK3 e dock chiari/scuri secondo lo stile"
 }
 
 # ---------- sfondi e schermata di blocco ----------

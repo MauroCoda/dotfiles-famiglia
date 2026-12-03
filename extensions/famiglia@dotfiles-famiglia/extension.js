@@ -9,6 +9,7 @@
 //   shell-animations   curve e durate uniformi per panoramica, griglia app, Alt+Tab
 //   panel-battery      batteria con percentuale nella barra (solo portatili)
 //   theme-follow       tema della shell, tema GTK3 e fondo del dock che seguono lo stile scuro
+//   desktop-widgets    widget sul desktop: orologio, meteo, calendario del mese
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -22,6 +23,7 @@ import {IslandsPanel} from './islandsPanel.js';
 import {CURVES, ShellAnimations, retune} from './animations.js';
 import {PanelBattery} from './panelBattery.js';
 import {ThemeFollow} from './themeFollow.js';
+import {DesktopWidgets} from './desktopWidgets.js';
 
 // ---------------------------------------------------------------------------
 // 1. Animazione dei menu del pannello: zoom + dissolvenza con perno nel punto
@@ -223,6 +225,7 @@ export default class FamigliaTweaksExtension extends Extension {
             'shell-animations': new ShellAnimations(this._settings),
             'panel-battery': new PanelBattery(this._settings),
             'theme-follow': new ThemeFollow(this._settings),
+            'desktop-widgets': new DesktopWidgets(this._settings),
         };
         this._active = new Set();
         for (const key of Object.keys(this._features)) {

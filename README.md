@@ -8,12 +8,16 @@ foto, documenti.
 - **Tema chiaro** (opzione scuro; "Stile scuro" dal menu rapido scurisce subito anche menu e calendario), **testi più grandi** e **puntatore grande**, font Inter.
 - **Dock in basso** (Ubuntu Dock) con le app preferite e il cestino; **notch** in alto con data, ora e meteo
   (Lugano); clic sulla notch = calendario.
+- **Widget sul desktop** stile macOS: orologio grande, meteo e calendario del mese, chiari o scuri
+  con lo stile.
+- **Anteprima rapida** in File con la barra spaziatrice; cursori WhiteSur anche nel login.
 - Schermata di **blocco e di login** curate, **sfondi** propri e liberi.
 - **App**: Google Chrome, Firefox, OnlyOffice (simile a Microsoft Office), Calendario, i giochi nella
   cartella "Giochi", e le app web
   **WhatsApp, Facebook, Instagram, YouTube, OneDrive** con la loro icona, in una finestra senza
   barre del browser.
-- **Aggiornamenti automatici e silenziosi** (sistema, snap, flatpak): nessuna richiesta.
+- **Aggiornamenti automatici e silenziosi** (sistema, snap, flatpak): nessuna richiesta, e nessun passaggio
+  automatico alla versione successiva di Ubuntu (vedi sotto).
 - **Assistenza remota**: Tailscale + Desktop remoto di GNOME, accessibile solo via Tailscale.
 - Niente funzioni da esperto: niente angolo attivo, una sola scrivania, menu rapido di GNOME.
 
@@ -53,6 +57,7 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `DOCK_ICON_SIZE` | `40` | px, da `16` a `128` (`48` = grandi, `64` = molto grandi) |
 | `WALLPAPER`, `LOCK_WALLPAPER` | secondo il tema | `lago.jpg` `alba.jpg` `prato.jpg` `notte.jpg` |
 | `NOTCH`, `WEATHER_LOCATION` | `yes`, `Lugano` | |
+| `DESKTOP_WIDGETS` | `yes` | `yes` · `no` (orologio, meteo e calendario sul desktop) |
 | `DEFAULT_BROWSER` | `chrome` | `chrome` · `firefox` |
 | `WEBAPPS` | tutte | `whatsapp facebook instagram youtube onedrive` |
 | `GAMES` | `yes` | `yes` · `no` (giochi nella cartella "Giochi") |
@@ -60,6 +65,26 @@ TEXT_SCALE=1.5 CURSOR_SIZE=64 ./setup.sh 04 05
 | `REMOTE_ASSIST`, `RDP_ALLOW_LAN` | `yes`, `no` | |
 | `LOGIN_STYLE` | `famiglia` | `famiglia` · `default` |
 | `PREFLIGHT` | `yes` | `yes` · `always` · `no` |
+
+## Passare alla LTS successiva
+
+Il PC **non propone mai** il passaggio alla versione successiva di Ubuntu (per esempio da 26.04 a
+28.04). Lo step `06-updates` scrive `Prompt=never` in `/etc/update-manager/release-upgrades`.
+Gli aggiornamenti della versione installata, cioè sicurezza e correzioni, restano automatici.
+
+Quando decidi di passare alla LTS successiva, di solito dopo il primo rilascio di correzioni
+(`.1`, per esempio 28.04.1):
+
+```bash
+sudo sed -i 's/^Prompt=.*/Prompt=lts/' /etc/update-manager/release-upgrades
+sudo do-release-upgrade          # oppure: Aggiornamenti software, che ora la propone
+```
+
+Dopo l'aggiornamento:
+1. rilancia `./setup.sh` per riapplicare la configurazione alla nuova versione;
+2. lo step 06 rimette `Prompt=never`, così la volta successiva non verrà proposta da sola.
+
+Per vedere lo stato: `grep Prompt /etc/update-manager/release-upgrades`.
 
 ## Struttura
 

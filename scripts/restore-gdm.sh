@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # restore-gdm.sh — rimette la schermata di login (GDM) com'è di default,
-# togliendo tutto ciò che ha aggiunto scripts/05-login.sh: configurazione, sfondo
-# ed estensione login@dotfiles-famiglia (orologio grande e pulsante "Non elencato?"
-# nascosto: tolta l'estensione, il pulsante torna).
+# togliendo tutto ciò che ha aggiunto scripts/05-login.sh: configurazione, sfondo,
+# estensione login@dotfiles-famiglia (orologio grande e pulsante "Non elencato?"
+# nascosto: tolta l'estensione, il pulsante torna) e cursori WhiteSur di sistema.
 #
 # Funziona anche da TTY (Ctrl+Alt+F3), senza sessione grafica:
 #   sudo bash ~/dotfiles-famiglia/scripts/restore-gdm.sh            (oppure da utente: chiede sudo)
@@ -14,6 +14,7 @@ LINK=/usr/share/gdm/dconf/95-famiglia-login
 CONF=/etc/gdm3/famiglia-login.dconf
 BG_DIR=/usr/share/backgrounds/famiglia
 LOGIN_EXT_DIR=/usr/share/gnome-shell/extensions/login@dotfiles-famiglia
+CURSOR_DIR=/usr/share/icons/WhiteSur-cursors
 RESTART=no
 [[ "${1:-}" == --restart ]] && RESTART=yes
 
@@ -26,9 +27,11 @@ for f in "$LINK" "$CONF" "$BG_DIR/login.jpg"; do
     $SUDO rm -f "$f" && echo "tolto $f" && removed=1
   fi
 done
-if [[ -d "$LOGIN_EXT_DIR" ]]; then
-  $SUDO rm -rf "$LOGIN_EXT_DIR" && echo "tolto $LOGIN_EXT_DIR" && removed=1
-fi
+for d in "$LOGIN_EXT_DIR" "$CURSOR_DIR"; do
+  if [[ -d "$d" ]]; then
+    $SUDO rm -rf "$d" && echo "tolto $d" && removed=1
+  fi
+done
 [[ -d "$BG_DIR" ]] && $SUDO rmdir --ignore-fail-on-non-empty "$BG_DIR" 2>/dev/null
 
 # ricompila la configurazione di GDM senza i nostri file (come fa GDM all'avvio)

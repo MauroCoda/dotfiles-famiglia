@@ -96,7 +96,8 @@ Usa la configurazione dconf di GDM, senza toccare né il tema di sistema né PAM
 | apt | unattended-upgrades **ogni giorno**: sicurezza, aggiornamenti di Ubuntu, Google Chrome, Tailscale. Toglie i kernel vecchi. **Nessun riavvio automatico** |
 | snap | li aggiorna snapd da solo, 4 volte al giorno. Lo step toglie un eventuale `refresh.hold` |
 | flatpak | timer di sistema giornaliero `famiglia-flatpak-update.timer` |
-| Nessuna richiesta | update-notifier spento, niente avvisi di Ubuntu Pro, niente inviti a passare alla nuova versione (`Prompt=never`), niente finestre di segnalazione crash (apport) |
+| Nessuna richiesta | update-notifier spento, niente avvisi di Ubuntu Pro, niente finestre di segnalazione crash (apport) |
+| Versione successiva di Ubuntu | mai proposta: `Prompt=never` in `/etc/update-manager/release-upgrades`, step a sé che vale anche con `AUTO_UPDATES=no`. Come riattivarla: README, "Passare alla LTS successiva" |
 
 Verifica: `apt-config dump` e `unattended-upgrade --dry-run` confermano le origini.
 
@@ -549,6 +550,79 @@ sia la lingua del suo primo accesso.
 **Nella sessione:** segnalibri aggiornati, con copia in
 `~/.config/gtk-3.0/bookmarks.prima-famiglia`. Non c'era contenuto da spostare. Secondo giro: nulla
 da fare.
+
+## Modifica del 2026-12-03: widget sul desktop, anteprima rapida, cursori nel login, niente 28.04
+
+### 1. Widget sul desktop (Famiglia Tweaks, `desktop-widgets`, opzione `DESKTOP_WIDGETS=yes`)
+
+**Scelta dell'estensione.** Valutate su extensions.gnome.org e nei loro repository:
+
+| | GNOME 50 | Manutenzione | Problema |
+|---|---|---|---|
+| Azclock / Desktop Widgets (`azclock@azclock.gitlab.com`) | sì (v21), anche 51 | ultimo commit 9 novembre 2026, 257 mila download | niente calendario del mese; segnalazione aperta del 4 novembre "il widget meteo chiude la sessione", con la correzione nel codice ma non ancora nella versione pubblicata |
+| Glass Widgets | sì | progetto piccolo (7 stelle) | poco provato |
+| Desktop Widgets (NiffirgkcaJ) | sì | fermo da aprile 2026 | 10 segnalazioni aperte |
+
+Dopo il crash del dock, **scelto con te** di non aggiungere un'estensione esterna. I widget sono
+scritti nell'estensione della repo (`desktopWidgets.js`).
+
+**Cosa fanno**, in alto a destra, in tre schede velate e arrotondate:
+- orologio grande (24 h, come il resto) con la data per esteso;
+- meteo di `WEATHER_LOCATION`, con la stessa fonte e le stesse descrizioni italiane della notch
+  (Open-Meteo);
+- calendario del mese, con oggi in un cerchio blu e il fine settimana più chiaro.
+
+Dettagli:
+- Testi dalla lingua della sessione. La settimana parte dal giorno indicato dal sistema (lunedì).
+- **Chiari o scuri** secondo "Stile scuro": classe CSS cambiata al volo su `color-scheme`.
+- Stanno sopra lo sfondo e sotto finestre e icone del desktop: non ricevono clic e **non coprono
+  le icone**, che stanno in una finestra sopra. Con i widget, le icone del desktop (DING) partono
+  dall'angolo in alto a sinistra (`start-corner 'top-left'`; prima era in alto a destra).
+
+**Prova** nella shell isolata in italiano, screenshot in chiaro e in scuro:
+- "13:57", "Giovedì 3 dicembre";
+- Lugano 9°, "Sereno · min 0° max 10°";
+- "Dicembre 2026" con L M M G V S D e il 3 evidenziato;
+- passando a "Stile scuro" le schede diventano grafite subito.
+
+**Prova completa** delle 8 estensioni superata; secondo giro senza modifiche.
+
+### 2. Anteprima rapida in File
+
+`gnome-sushi` da apt (step 02): barra spaziatrice su un file in File.
+
+### 3. Cursori WhiteSur anche nel login
+
+- Nella sessione c'erano già (step 04, `~/.local/share/icons`). GDM però non legge la home
+  dell'utente.
+- Lo step 05 ne copia una versione per tutto il sistema in `/usr/share/icons/WhiteSur-cursors`
+  (solo se manca o è diversa) e aggiunge `cursor-theme='WhiteSur-cursors'` alla configurazione di
+  GDM. Se i cursori non sono installati, la riga non c'è e il login usa quelli di sistema.
+- `restore-gdm.sh` toglie anche la copia di sistema. Controllato: la configurazione con la riga
+  nuova compila e GDM legge `'WhiteSur-cursors'`.
+
+### 4. Nessun passaggio a Ubuntu 28.04
+
+Lo step 06 aveva già `Prompt=never`, e sul PC era già attivo, ma con due lacune:
+- non faceva nulla se il file mancava o non aveva la riga `Prompt`;
+- con `AUTO_UPDATES=no` lo saltava.
+
+Ora è uno step a sé ("Nessun passaggio alla versione successiva"):
+- corregge la riga, la aggiunge sotto `[DEFAULT]` o crea il file;
+- poi verifica.
+
+Provato su 4 file finti (giusto, `Prompt=lts`, senza riga, mancante): sempre `Prompt=never`, e al
+secondo giro nessuna modifica. Gli aggiornamenti di sicurezza e le correzioni (unattended-upgrades)
+non cambiano. Come riattivare il passaggio: README.
+
+### Applicato e no
+
+- **Applicato, senza sudo:** impostazioni dei widget e icone del desktop a sinistra (subito).
+- **I widget compaiono dal prossimo accesso**: la shell in esecuzione non ricarica il codice delle
+  estensioni.
+- `Prompt=never`: già attivo.
+- **Servono root:** `./setup.sh 02 05`, per `gnome-sushi` (e il Calendario, se non era ancora
+  installato) e per i cursori del login.
 
 ## Cosa non è stato provato
 

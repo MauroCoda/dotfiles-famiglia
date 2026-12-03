@@ -43,6 +43,11 @@ BG=$BG_DIR/login.jpg
 COMPILED=/var/lib/gdm3/greeter-dconf-defaults
 LOGIN_EXT_UUID=login@dotfiles-famiglia
 LOGIN_EXT_DIR=/usr/share/gnome-shell/extensions/$LOGIN_EXT_UUID
+# cursori WhiteSur anche nel login: GDM non legge ~/.local/share/icons, quindi
+# una copia per tutto il sistema (la installa 04-look.sh per l'utente)
+CURSOR_THEME=WhiteSur-cursors
+CURSOR_SRC="$HOME/.local/share/icons/$CURSOR_THEME"
+CURSOR_DIR=/usr/share/icons/$CURSOR_THEME
 BACKUP_ROOT=/var/backups/famiglia-gdm
 # sfocatura e luminosità come la schermata di blocco (lockscreen@dotfiles-famiglia)
 BLUR='0x28'
@@ -97,7 +102,13 @@ apply_famiglia() {
   # 1. sfondo sfocato e scurito, leggibile da GDM
   magick "$DOTFILES_DIR/assets/wallpapers/$LOCK_WALLPAPER" -resize 2560x -blur "$BLUR" \
     -modulate "$BRIGHTNESS" -quality 90 -strip "$tmp/login.jpg"
-  # 2. configurazione
+  # 2. configurazione (tema dei cursori solo se c'è: 04-look.sh lo installa)
+  local cursor_line=""
+  if [[ -f "$CURSOR_SRC/index.theme" || -f "$CURSOR_DIR/index.theme" ]]; then
+    cursor_line="cursor-theme='$CURSOR_THEME'"
+  else
+    warn "cursori $CURSOR_THEME non installati (step 04): il login usa i cursori di sistema"
+  fi
   cat > "$tmp/conf" <<EOF
 # dotfiles-famiglia (scripts/05-login.sh): schermata di login curata.
 # Ripristino: scripts/restore-gdm.sh (o: sudo rm $LINK $CONF && sudo /usr/share/gdm/generate-config)
@@ -116,6 +127,7 @@ color-scheme='$scheme'
 clock-format='24h'
 text-scaling-factor=$TEXT_SCALE
 cursor-size=$CURSOR_SIZE
+${cursor_line}
 
 [org/gnome/shell]
 enabled-extensions=['$LOGIN_EXT_UUID']
@@ -139,6 +151,17 @@ EOF
     sudo install -d -m 0755 "$LOGIN_EXT_DIR"
     sudo install -m 0644 "$src"/* "$LOGIN_EXT_DIR/"
     ok "estensione $LOGIN_EXT_UUID installata in $LOGIN_EXT_DIR"
+  fi
+  # 3b. cursori per tutto il sistema
+  if [[ -f "$CURSOR_SRC/index.theme" ]]; then
+    if [[ -d $CURSOR_DIR ]] && diff -rq "$CURSOR_SRC" "$CURSOR_DIR" >/dev/null 2>&1; then
+      skip "cursori $CURSOR_THEME già in $CURSOR_DIR"
+    else
+      sudo rm -rf "$CURSOR_DIR"
+      sudo cp -r --no-preserve=ownership "$CURSOR_SRC" "$CURSOR_DIR"
+      sudo chmod -R u=rwX,go=rX "$CURSOR_DIR"
+      ok "cursori $CURSOR_THEME copiati in $CURSOR_DIR (per il login)"
+    fi
   fi
   if [[ -L $LINK && "$(readlink "$LINK")" == "$CONF" ]] && sudo cmp -s "$tmp/conf" "$CONF" && sudo cmp -s "$tmp/login.jpg" "$BG"; then
     skip "login GDM già configurato"
@@ -170,7 +193,7 @@ EOF
     err "GDM non legge la configurazione attesa (sfondo: $got, estensioni: $ext). Ripristino: scripts/restore-gdm.sh"
     return 1
   fi
-  record OK "Login GDM" "$LOCK_WALLPAPER sfocato, Inter, tema $THEME, testo x$TEXT_SCALE, puntatore $CURSOR_SIZE px, data e ora grandi in alto, senza logo; ripristino: scripts/restore-gdm.sh"
+  record OK "Login GDM" "$LOCK_WALLPAPER sfocato, Inter, tema $THEME, testo x$TEXT_SCALE, puntatore $CURSOR_THEME $CURSOR_SIZE px, data e ora grandi in alto, senza logo; ripristino: scripts/restore-gdm.sh"
 }
 
 configure_gdm() {
@@ -180,7 +203,7 @@ configure_gdm() {
   fi
   if [[ "$LOGIN_STYLE" == famiglia ]]; then
     apply_famiglia
-  elif [[ -e $LINK || -e $CONF || -e $BG || -e $LOGIN_EXT_DIR ]]; then
+  elif [[ -e $LINK || -e $CONF || -e $BG || -e $LOGIN_EXT_DIR || -e $CURSOR_DIR ]]; then
     bash "$DOTFILES_DIR/scripts/restore-gdm.sh"
     record OK "Login GDM" "LOGIN_STYLE=default: configurazione tolta (restore-gdm.sh)"
   else
